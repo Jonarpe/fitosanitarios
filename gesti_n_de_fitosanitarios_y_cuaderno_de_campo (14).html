@@ -1,0 +1,3090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explotación Agraria · Gestión de Fitosanitarios y Cuaderno de Campo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS para importación de archivos Excel (.xlsx, .xls, .csv) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            agro: {
+              50: '#f4f7f2',
+              100: '#e7efe0',
+              200: '#cfe0c2',
+              500: '#5d8244',
+              600: '#4c6d36',
+              700: '#3d592d',
+              800: '#324826',
+              900: '#293b20',
+            },
+            nhBlue: '#004B93',
+            caseRed: '#C8102E',
+            agrometGreen: '#1E7E34',
+            trailerTan: '#B88A58',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #eef3ea;
+      color: #1f2937;
+    }
+
+    /* Contenedor fijo para la escena ilustrativa de maquinaria agrícola en el fondo */
+    .farm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 38%, #e4edd8 62%, #d4e2c2 100%);
+    }
+
+    /* Tarjetas con efecto cristal translúcido para leer cómodamente sobre el fondo dibujado */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 25px -5px rgba(31, 41, 55, 0.08), 0 4px 10px -2px rgba(31, 41, 55, 0.04);
+    }
+
+    /* Pestañas activas e inactivas */
+    .tab-btn {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+    .tab-btn:hover {
+      background-color: #e7efe0;
+      color: #293b20;
+    }
+    .tab-btn.active {
+      background-color: #3d592d;
+      color: #ffffff;
+      border-color: #293b20;
+      box-shadow: 0 4px 10px rgba(61, 89, 45, 0.25);
+    }
+
+    /* Estilos específicos al imprimir / exportar PDF */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      body.print-parcelas #printable-parcelas,
+      body.print-parcelas #printable-parcelas * {
+        visibility: visible;
+      }
+      body.print-parcelas #printable-parcelas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      body:not(.print-parcelas) #printable-cuaderno,
+      body:not(.print-parcelas) #printable-cuaderno * {
+        visibility: visible;
+      }
+      body:not(.print-parcelas) #printable-cuaderno {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      table {
+        font-size: 9pt !important;
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #374151 !important;
+        padding: 4px 5px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-agro-200 selection:text-agro-900">
+
+  <!-- =======================================================================
+       FONDO ILUSTRADO PERSONALIZADO:
+       - Tractores New Holland azules en modo dibujo
+       - Remolque tipo bañera marrón claro
+       - Arado de vertedera de cuatro cuerpos rojo
+       - Chisel tipo Agromet verde y azul
+       - Tractor Case IH MXU 115 rojo
+  ======================================================================== -->
+  <div class="farm-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" class="w-full h-full opacity-45">
+      <!-- Sol y nubes suaves -->
+      <circle cx="1420" cy="120" r="55" fill="#fde68a" opacity="0.7" />
+      <g fill="#ffffff" opacity="0.65">
+        <ellipse cx="260" cy="130" rx="90" ry="28" />
+        <ellipse cx="320" cy="120" rx="70" ry="24" />
+        <ellipse cx="1050" cy="105" rx="110" ry="30" />
+        <ellipse cx="1130" cy="115" rx="75" ry="22" />
+      </g>
+
+      <!-- Colinas y campos arados -->
+      <path d="M0,540 Q400,470 850,535 T1600,515 L1600,900 L0,900 Z" fill="#c7d8b6" />
+      <path d="M0,610 Q550,565 1100,620 T1600,595 L1600,900 L0,900 Z" fill="#b4ca9e" />
+      <!-- Surcos de labor -->
+      <path d="M0,710 Q600,685 1600,720" stroke="#9eb686" stroke-width="3" fill="none" stroke-dasharray="14 10" />
+      <path d="M0,775 Q750,745 1600,785" stroke="#9eb686" stroke-width="3" fill="none" stroke-dasharray="18 12" />
+      <path d="M0,840 Q800,820 1600,850" stroke="#8da675" stroke-width="4" fill="none" />
+
+      <!-- 1. TRACTOR NEW HOLLAND AZUL + ARADO DE VERTEDERA 4 CUERPOS ROJO (Izquierda) -->
+      <g transform="translate(80, 560) scale(0.95)" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Arado de vertedera de 4 cuerpos rojo enganchado detrás -->
+        <g transform="translate(0, 52)">
+          <line x1="15" y1="15" x2="185" y2="52" stroke="#C8102E" stroke-width="9" />
+          <line x1="15" y1="15" x2="185" y2="52" stroke="#1e293b" stroke-width="2" />
+          <polygon points="175,28 205,40 205,65 175,60" fill="#C8102E" />
+          <g transform="translate(28, 22)">
+            <rect x="0" y="0" width="7" height="32" fill="#334155" />
+            <path d="M-14,32 Q2,24 16,38 L4,48 Q-12,44 -14,32 Z" fill="#C8102E" />
+          </g>
+          <g transform="translate(66, 30)">
+            <rect x="0" y="0" width="7" height="32" fill="#334155" />
+            <path d="M-14,32 Q2,24 16,38 L4,48 Q-12,44 -14,32 Z" fill="#C8102E" />
+          </g>
+          <g transform="translate(104, 38)">
+            <rect x="0" y="0" width="7" height="32" fill="#334155" />
+            <path d="M-14,32 Q2,24 16,38 L4,48 Q-12,44 -14,32 Z" fill="#C8102E" />
+          </g>
+          <g transform="translate(142, 46)">
+            <rect x="0" y="0" width="7" height="32" fill="#334155" />
+            <path d="M-14,32 Q2,24 16,38 L4,48 Q-12,44 -14,32 Z" fill="#C8102E" />
+          </g>
+          <circle cx="15" cy="36" r="11" fill="#1e293b" />
+          <circle cx="15" cy="36" r="4" fill="#cbd5e1" />
+        </g>
+
+        <!-- Tractor New Holland Azul (mirando a la derecha) -->
+        <g transform="translate(195, 0)">
+          <rect x="35" y="72" width="145" height="22" rx="4" fill="#1e293b" />
+          <path d="M95,42 L185,48 L192,74 L95,74 Z" fill="#004B93" />
+          <line x1="102" y1="56" x2="184" y2="60" stroke="#ffffff" stroke-width="3" />
+          <path d="M112,42 L112,12 L120,6" fill="none" stroke="#334155" stroke-width="5" />
+          <polygon points="32,12 92,12 100,45 95,72 28,72" fill="#bae6fd" fill-opacity="0.7" />
+          <path d="M28,12 L96,12" stroke="#004B93" stroke-width="7" />
+          <line x1="62" y1="12" x2="62" y2="72" stroke="#004B93" stroke-width="4" />
+          <path d="M12,68 Q40,36 78,68" fill="none" stroke="#004B93" stroke-width="8" />
+          <circle cx="46" cy="84" r="36" fill="#1e293b" />
+          <circle cx="46" cy="84" r="20" fill="#f8fafc" />
+          <circle cx="46" cy="84" r="7" fill="#004B93" />
+          <circle cx="164" cy="94" r="24" fill="#1e293b" />
+          <circle cx="164" cy="94" r="13" fill="#f8fafc" />
+          <circle cx="164" cy="94" r="5" fill="#004B93" />
+        </g>
+      </g>
+
+      <!-- 2. SEGUNDO TRACTOR NEW HOLLAND AZUL + REMOLQUE BAÑERA MARRÓN CLARO (Centro) -->
+      <g transform="translate(610, 610) scale(0.92)" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Remolque tipo Bañera Marrón Claro -->
+        <g transform="translate(0, 18)">
+          <polygon points="10,12 225,12 215,74 22,74" fill="#B88A58" />
+          <line x1="55" y1="12" x2="60" y2="74" stroke="#8c6236" stroke-width="3" />
+          <line x1="115" y1="12" x2="115" y2="74" stroke="#8c6236" stroke-width="3" />
+          <line x1="175" y1="12" x2="170" y2="74" stroke="#8c6236" stroke-width="3" />
+          <line x1="6" y1="12" x2="229" y2="12" stroke="#785027" stroke-width="5" />
+          <rect x="28" y="74" width="180" height="10" fill="#334155" />
+          <line x1="208" y1="79" x2="262" y2="86" stroke="#334155" stroke-width="6" />
+          <circle cx="72" cy="92" r="20" fill="#1e293b" />
+          <circle cx="72" cy="92" r="10" fill="#e2e8f0" />
+          <circle cx="122" cy="92" r="20" fill="#1e293b" />
+          <circle cx="122" cy="92" r="10" fill="#e2e8f0" />
+        </g>
+
+        <!-- Tractor New Holland Azul tirando de la bañera -->
+        <g transform="translate(250, 0)">
+          <rect x="30" y="72" width="140" height="20" rx="4" fill="#1e293b" />
+          <path d="M90,44 L178,50 L184,74 L90,74 Z" fill="#004B93" />
+          <line x1="96" y1="57" x2="176" y2="61" stroke="#ffffff" stroke-width="3" />
+          <polygon points="30,14 88,14 95,46 90,72 26,72" fill="#bae6fd" fill-opacity="0.7" />
+          <path d="M26,14 L92,14" stroke="#004B93" stroke-width="7" />
+          <path d="M12,68 Q38,38 74,68" fill="none" stroke="#004B93" stroke-width="7" />
+          <circle cx="44" cy="84" r="34" fill="#1e293b" />
+          <circle cx="44" cy="84" r="19" fill="#f8fafc" />
+          <circle cx="44" cy="84" r="6" fill="#004B93" />
+          <circle cx="158" cy="94" r="23" fill="#1e293b" />
+          <circle cx="158" cy="94" r="12" fill="#f8fafc" />
+          <circle cx="158" cy="94" r="5" fill="#004B93" />
+        </g>
+      </g>
+
+      <!-- 3. TRACTOR CASE IH MXU 115 ROJO + CHISEL TIPO AGROMET VERDE Y AZUL (Derecha) -->
+      <g transform="translate(1115, 570) scale(0.95)" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tractor Case IH MXU 115 Rojo -->
+        <g transform="translate(0, 0)">
+          <rect x="24" y="72" width="146" height="22" rx="4" fill="#1e293b" />
+          <path d="M16,48 L104,42 L104,74 L10,74 Z" fill="#C8102E" />
+          <line x1="18" y1="58" x2="98" y2="54" stroke="#1e293b" stroke-width="4" />
+          <line x1="22" y1="62" x2="96" y2="59" stroke="#e2e8f0" stroke-width="2" />
+          <path d="M92,42 L92,10 L84,5" fill="none" stroke="#1e293b" stroke-width="5" />
+          <polygon points="108,12 168,12 172,72 104,72 100,44" fill="#bae6fd" fill-opacity="0.7" />
+          <path d="M104,12 L172,12" stroke="#C8102E" stroke-width="7" />
+          <line x1="138" y1="12" x2="138" y2="72" stroke="#1e293b" stroke-width="4" />
+          <path d="M122,68 Q156,36 186,68" fill="none" stroke="#C8102E" stroke-width="8" />
+          <circle cx="36" cy="94" r="24" fill="#1e293b" />
+          <circle cx="36" cy="94" r="13" fill="#cbd5e1" />
+          <circle cx="36" cy="94" r="5" fill="#C8102E" />
+          <circle cx="154" cy="84" r="36" fill="#1e293b" />
+          <circle cx="154" cy="84" r="20" fill="#cbd5e1" />
+          <circle cx="154" cy="84" r="7" fill="#C8102E" />
+        </g>
+
+        <!-- Cultivador Chisel tipo Agromet Verde y Azul enganchado detrás -->
+        <g transform="translate(188, 42)">
+          <polygon points="0,24 24,8 28,44 0,44" fill="#0056b3" />
+          <rect x="20" y="28" width="145" height="12" rx="2" fill="#1E7E34" />
+          <rect x="28" y="18" width="128" height="9" rx="2" fill="#0056b3" />
+          <path d="M40,40 Q32,58 46,68" fill="none" stroke="#1E7E34" stroke-width="5" />
+          <rect x="35" y="34" width="10" height="10" fill="#0056b3" />
+          <path d="M72,40 Q64,58 78,68" fill="none" stroke="#1E7E34" stroke-width="5" />
+          <rect x="67" y="34" width="10" height="10" fill="#0056b3" />
+          <path d="M104,40 Q96,58 110,68" fill="none" stroke="#1E7E34" stroke-width="5" />
+          <rect x="99" y="34" width="10" height="10" fill="#0056b3" />
+          <path d="M136,40 Q128,58 142,68" fill="none" stroke="#1E7E34" stroke-width="5" />
+          <rect x="131" y="34" width="10" height="10" fill="#0056b3" />
+          <line x1="158" y1="34" x2="184" y2="54" stroke="#1E7E34" stroke-width="5" />
+          <circle cx="184" cy="56" r="14" fill="none" stroke="#0056b3" stroke-width="4" />
+          <circle cx="184" cy="56" r="6" fill="#1E7E34" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- =======================================================================
+       CABECERA PRINCIPAL Y NAVEGACIÓN (SIN BARRA DE DESPLAZAMIENTO)
+  ======================================================================== -->
+  <header class="relative z-10 glass-card border-b border-agro-200 sticky top-0 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Identidad de la aplicación con el logotipo de PERUJO Explotación Agraria -->
+        <div class="flex items-center gap-3.5">
+          <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#f7f6f0] border-2 border-agro-700/30 shadow-md flex items-center justify-center overflow-hidden shrink-0">
+            <!-- Imagen adjunta del usuario (se mostrará si está en la misma carpeta) -->
+            <img id="explotacion-logo-img" src="Gemini_Generated_Image.jpeg" alt="Logotipo Perujo Explotación Agraria"
+              class="w-full h-full object-contain p-0.5"
+              onerror="this.style.display='none'; document.getElementById('explotacion-logo-svg').classList.remove('hidden');" />
+            <!-- Emblema SVG vectorial fiel de respaldo (Engranaje, espigas, New Holland azul y cinta PERUJO) -->
+            <svg id="explotacion-logo-svg" viewBox="0 0 200 200" class="hidden w-full h-full p-0.5" aria-label="Logotipo Perujo Explotación Agraria">
+              <circle cx="100" cy="96" r="84" fill="#f7f6f0" stroke="#3b2616" stroke-width="4" />
+              <circle cx="100" cy="96" r="76" fill="none" stroke="#3b2616" stroke-width="2" />
+              <path d="M55,44 L63,36 L73,42 L83,35 L88,25 L100,24 L105,34 L117,35 L125,26 L136,31 L135,43 L145,49 L155,43 L162,53 L154,62" fill="none" stroke="#8c6236" stroke-width="8" stroke-linecap="round" />
+              <path d="M36,125 Q24,90 42,58" fill="none" stroke="#3b2616" stroke-width="2.5" />
+              <path d="M164,125 Q176,90 158,58" fill="none" stroke="#3b2616" stroke-width="2.5" />
+              <g stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round">
+                <rect x="42" y="96" width="22" height="16" rx="3" fill="#475569" />
+                <path d="M62,74 L106,64 L112,92 L62,96 Z" fill="#004B93" />
+                <line x1="68" y1="84" x2="106" y2="76" stroke="#ffffff" stroke-width="2" />
+                <polygon points="104,46 138,46 144,86 104,88" fill="#bae6fd" />
+                <path d="M100,46 L142,44" stroke="#004B93" stroke-width="5" />
+                <circle cx="136" cy="98" r="24" fill="#292524" />
+                <circle cx="136" cy="98" r="13" fill="#e7e5e4" />
+                <circle cx="88" cy="106" r="18" fill="#292524" />
+                <circle cx="88" cy="106" r="9" fill="#e7e5e4" />
+              </g>
+              <path d="M24,124 Q100,112 176,124 L170,152 Q100,140 30,152 Z" fill="#f7f6f0" stroke="#3b2616" stroke-width="3.5" />
+              <text x="100" y="141" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="25" fill="#3b2616" letter-spacing="1.5">PERUJO</text>
+              <text x="100" y="164" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="9.5" fill="#3b2616" letter-spacing="0.8">EXPLOTACIÓN AGRARIA</text>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-agro-900 tracking-tight leading-tight">
+              Explotación Agraria
+            </h1>
+            <p class="text-xs text-gray-600 font-medium">
+              Control de Fitosanitarios · Stock, Tratamientos Multiparcela y Cuaderno de Campo
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles de Copia de Seguridad (JSON), Restaurar y Borrado Selectivo -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="save-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-agro-100 text-agro-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            Guardado automático
+          </span>
+          <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 shadow-sm transition flex items-center gap-1.5" title="Descargar copia de seguridad de todos los datos">
+            <svg class="w-4 h-4 text-nhBlue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Copia Seguridad
+          </button>
+          <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 shadow-sm transition flex items-center gap-1.5 cursor-pointer" title="Restaurar datos desde archivo JSON">
+            <svg class="w-4 h-4 text-agro-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Restaurar
+            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+          <div class="inline-flex items-center rounded-xl border border-red-200 bg-red-50/70 shadow-sm overflow-hidden">
+            <select id="select-borrado-tipo" aria-label="Seleccionar qué datos borrar" class="bg-transparent text-xs font-semibold text-red-900 pl-2.5 pr-1 py-1.5 focus:outline-none cursor-pointer">
+              <option value="parcelas">Parcelas</option>
+              <option value="tratamientos">Tratamientos</option>
+              <option value="movimientos">Historial Movimientos</option>
+              <option value="productos">Productos y Stock</option>
+              <option value="todo">Todos los datos</option>
+            </select>
+            <button type="button" onclick="confirmarBorradoSelectivo()" class="px-2.5 py-1.5 bg-caseRed hover:bg-red-800 text-white text-xs font-bold transition flex items-center gap-1" title="Borrar los datos seleccionados">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Borrar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de navegación con las 8 pestañas en 2 líneas sin desplazamiento horizontal -->
+      <nav class="mt-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5" aria-label="Navegación principal">
+        <button type="button" onclick="switchTab('parcelas')" data-tab="parcelas" class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          🗺️ Parcelas<br/>SIGPAC
+        </button>
+        <button type="button" onclick="switchTab('entradas')" data-tab="entradas" class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          📥 Entrada<br/>Producto
+        </button>
+        <button type="button" onclick="switchTab('existencias')" data-tab="existencias" class="tab-btn active px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          📦 Existencias<br/>Almacén
+        </button>
+        <button type="button" onclick="switchTab('tratamientos')" data-tab="tratamientos" class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          🚜 Registro<br/>Tratamientos
+        </button>
+        <button type="button" onclick="switchTab('salidas')" data-tab="salidas" class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          📤 Salida<br/>Directa
+        </button>
+        <button type="button" onclick="switchTab('historial')" data-tab="historial" class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          🕒 Historial<br/>Movimientos
+        </button>
+        <button type="button" onclick="switchTab('cuaderno')" data-tab="cuaderno" class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          📒 Cuaderno<br/>de Campo
+        </button>
+        <button type="button" onclick="switchTab('informes')" data-tab="informes" class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold leading-tight text-center transition">
+          📊 Informes y<br/>Trazabilidad
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       CONTENIDO PRINCIPAL DE LA APLICACIÓN
+  ======================================================================== -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================
+         SECCIÓN 1: PARCELAS SIGPAC
+    ==================================================================== -->
+    <section id="view-parcelas" class="tab-view hidden space-y-6">
+      <!-- Formulario de alta/edición de parcelas -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-agro-900">🗺️ Gestión de Parcelas y Recintos SIGPAC</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Registra las parcelas manualmente o impórtalas masivamente desde un archivo Excel.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-4 py-2 rounded-xl bg-nhBlue hover:bg-blue-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-2 cursor-pointer" title="Columnas reconocidas: Num., Termino, Descripción, Paraje, Polígono, Parcela, Recinto, Sup. (Ha), Cultivo">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Importar Parcelas desde Excel (.xlsx / .xls)
+              <input type="file" id="import-parcelas-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportParcelasExcel(event)" />
+            </label>
+          </div>
+        </div>
+
+        <form id="form-parcela" onsubmit="handleGuardarParcela(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input type="hidden" id="parc-edit-id" value="" />
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Numeración / ID *</label>
+            <input type="text" id="parc-numeracion" required placeholder="Ej: P-01" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nombre Identificativo *</label>
+            <input type="text" id="parc-nombre" required placeholder="Ej: El Camino Real" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Paraje *</label>
+            <input type="text" id="parc-paraje" required placeholder="Ej: La Serna" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Municipio *</label>
+            <input type="text" id="parc-municipio" required placeholder="Ej: Santo Domingo de la Calzada" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Polígono *</label>
+            <input type="text" id="parc-poligono" required placeholder="Ej: 12" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Parcela *</label>
+            <input type="text" id="parc-parcela" required placeholder="Ej: 104" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Recinto *</label>
+            <input type="text" id="parc-recinto" required placeholder="Ej: 1" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Superficie (ha) *</label>
+            <input type="number" step="0.0001" min="0.0001" id="parc-superficie" required placeholder="Ej: 12.50" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Cultivo *</label>
+            <input type="text" id="parc-cultivo" required placeholder="Ej: Trigo Blando" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white" />
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-edit-parcela" onclick="cancelEditParcela()" class="hidden px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50">
+              Cancelar Edición
+            </button>
+            <button type="submit" id="btn-submit-parcela" class="px-5 py-2.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white text-sm font-bold shadow-md transition">
+              Guardar Parcela
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Listado imprimible/exportable de parcelas -->
+      <div id="printable-parcelas" class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <h3 class="text-lg font-bold text-agro-900">Listado de Parcelas Registradas</h3>
+            <p id="print-parcelas-meta" class="text-xs text-gray-600 mt-0.5">Relación de recintos SIGPAC activos en la explotación.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <div class="inline-flex items-center gap-1.5 bg-agro-50 border border-agro-200 rounded-xl px-2.5 py-1.5">
+              <label for="sort-parcelas-select" class="text-[11px] font-bold text-agro-900 uppercase">Ordenar:</label>
+              <select id="sort-parcelas-select" onchange="setParcelasSortFromSelect(this.value)" class="bg-transparent text-xs font-semibold text-gray-800 focus:outline-none cursor-pointer">
+                <option value="numeracion-asc">Numeración (Ascendente ↑)</option>
+                <option value="numeracion-desc">Numeración (Descendente ↓)</option>
+                <option value="nombre-asc">Nombre (A → Z ↑)</option>
+                <option value="nombre-desc">Nombre (Z → A ↓)</option>
+                <option value="paraje-asc">Paraje (A → Z ↑)</option>
+                <option value="paraje-desc">Paraje (Z → A ↓)</option>
+                <option value="municipio-asc">Municipio (A → Z ↑)</option>
+                <option value="municipio-desc">Municipio (Z → A ↓)</option>
+                <option value="poligono-asc">Polígono (Menor a Mayor ↑)</option>
+                <option value="poligono-desc">Polígono (Mayor a Menor ↓)</option>
+                <option value="parcela-asc">Parcela (Menor a Mayor ↑)</option>
+                <option value="parcela-desc">Parcela (Mayor a Menor ↓)</option>
+                <option value="recinto-asc">Recinto (Menor a Mayor ↑)</option>
+                <option value="recinto-desc">Recinto (Mayor a Menor ↓)</option>
+                <option value="superficie-asc">Superficie (Menor a Mayor ↑)</option>
+                <option value="superficie-desc">Superficie (Mayor a Menor ↓)</option>
+                <option value="cultivo-asc">Cultivo (A → Z ↑)</option>
+                <option value="cultivo-desc">Cultivo (Z → A ↓)</option>
+              </select>
+            </div>
+            <button type="button" onclick="exportParcelasExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              📊 Exportar a Excel (.xls)
+            </button>
+            <button type="button" onclick="exportParcelasPDF()" class="px-3.5 py-2 rounded-xl bg-caseRed hover:bg-red-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              📄 Exportar / Imprimir PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-agro-800 text-white text-xs uppercase">
+              <tr>
+                <th onclick="toggleParcelasSort('numeracion')" class="px-3 py-3 text-left font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por numeración">
+                  Num. <span id="sort-icon-numeracion" class="ml-1 text-amber-300 font-extrabold">↑</span>
+                </th>
+                <th onclick="toggleParcelasSort('nombre')" class="px-3 py-3 text-left font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por nombre">
+                  Nombre <span id="sort-icon-nombre" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th onclick="toggleParcelasSort('paraje')" class="px-3 py-3 text-left font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por paraje">
+                  Paraje <span id="sort-icon-paraje" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th onclick="toggleParcelasSort('municipio')" class="px-3 py-3 text-left font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por municipio">
+                  Municipio <span id="sort-icon-municipio" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th onclick="toggleParcelasSort('poligono')" class="px-3 py-3 text-center font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por polígono">
+                  Polígono <span id="sort-icon-poligono" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th onclick="toggleParcelasSort('parcela')" class="px-3 py-3 text-center font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por parcela">
+                  Parcela <span id="sort-icon-parcela" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th onclick="toggleParcelasSort('recinto')" class="px-3 py-3 text-center font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por recinto">
+                  Recinto <span id="sort-icon-recinto" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th onclick="toggleParcelasSort('superficie')" class="px-3 py-3 text-right font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por superficie">
+                  Superficie <span id="sort-icon-superficie" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th onclick="toggleParcelasSort('cultivo')" class="px-3 py-3 text-left font-bold cursor-pointer hover:bg-agro-700 select-none transition whitespace-nowrap" title="Pulsa para ordenar por cultivo">
+                  Cultivo <span id="sort-icon-cultivo" class="ml-1 text-agro-200/50">↕</span>
+                </th>
+                <th class="px-3 py-3 text-center font-bold no-print">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="parcelas-tbody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 2: ENTRADA DE PRODUCTO
+    ==================================================================== -->
+    <section id="view-entradas" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-agro-900">📥 Entrada de Producto Fitosanitario</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Registra compras o entradas en almacén con hasta 3 materias activas, su grupo HRAC y la adventicia a combatir.</p>
+          </div>
+          <a href="https://servicio.mapa.gob.es/regfiweb#" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-nhBlue hover:bg-blue-900 text-white text-xs font-bold shadow-sm transition self-start">
+            🌐 Consultar Web Oficial ROPO
+          </a>
+        </div>
+
+        <form id="form-entrada" onsubmit="handleRegistrarEntrada(event)" class="mt-5 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Fecha de Compra *</label>
+              <input type="date" id="ent-fecha" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Número de Albarán *</label>
+              <input type="text" id="ent-albaran" required placeholder="Ej: ALB-2026-0145" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nombre Comercial *</label>
+              <input type="text" id="ent-nombre" list="productos-datalist" onchange="autoFillProductDetails()" required placeholder="Ej: Atlantis Activ" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+              <datalist id="productos-datalist"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nº Registro ROPO *</label>
+              <input type="text" id="ent-ropo" required placeholder="Ej: ES-01128 o 25410" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Cantidad Adquirida *</label>
+              <input type="number" step="0.001" min="0.001" id="ent-cantidad" required placeholder="Ej: 20.00" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Unidad de Medida *</label>
+              <select id="ent-unidad" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white font-semibold">
+                <option value="L">Litros (L)</option>
+                <option value="kg">Kilogramos (kg)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bloque de hasta 3 materias activas -->
+          <div class="bg-agro-50/90 p-4 rounded-2xl border border-agro-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-extrabold text-agro-900 uppercase">🧪 Composición: Materias Activas, Grupo HRAC y Adventicia (1 a 3)</h3>
+                <p class="text-xs text-gray-600">Añade entre 1 y 3 materias activas según la etiqueta oficial del producto.</p>
+              </div>
+              <button type="button" id="btn-add-materia" onclick="addMateriaActivaRow()" class="px-3 py-1.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white text-xs font-bold shadow-xs transition">
+                + Añadir Materia Activa (1/3)
+              </button>
+            </div>
+
+            <div id="materias-activas-container" class="space-y-2.5"></div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" onclick="document.getElementById('form-entrada').reset(); resetFormEntrada();" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50">
+              Limpiar
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white text-sm font-bold shadow-md transition">
+              Registrar Entrada y Sumar Stock
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 3: EXISTENCIAS ALMACÉN (VISTA DE INICIO POR DEFECTO)
+    ==================================================================== -->
+    <section id="view-existencias" class="tab-view space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-200">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-agro-900">📦 Control de Existencias en Almacén</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Consulta el inventario actualizado de fitosanitarios comprados, gastados y disponibles.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="search-existencias" oninput="renderExistencias()" placeholder="🔍 Buscar producto, ROPO, materia o HRAC..."
+              class="rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white min-w-[240px]" />
+            <select id="filter-estado-existencias" onchange="renderExistencias()" class="rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white font-semibold text-gray-700">
+              <option value="ALL">Todos los estados</option>
+              <option value="DISPONIBLE">✅ Solo Disponibles</option>
+              <option value="BAJO">⚠️ Stock Bajo (&le;20%)</option>
+              <option value="AGOTADO">⛔ Agotados (0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-agro-800 text-white text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3 text-left font-bold">Nombre Comercial</th>
+                <th class="px-4 py-3 text-left font-bold">Nº Reg. ROPO</th>
+                <th class="px-4 py-3 text-left font-bold">Materias Activas · Grupo HRAC · Adventicia</th>
+                <th class="px-4 py-3 text-right font-bold">Comprado</th>
+                <th class="px-4 py-3 text-right font-bold">Gastado</th>
+                <th class="px-4 py-3 text-right font-bold">Disponible</th>
+                <th class="px-4 py-3 text-center font-bold">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="existencias-tbody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 4: REGISTRO DE TRATAMIENTOS MULTIPARCELA
+    ==================================================================== -->
+    <section id="view-tratamientos" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="pb-4 border-b border-gray-200">
+          <h2 class="text-lg sm:text-xl font-bold text-agro-900">🚜 Registro de Tratamientos Multiparcela</h2>
+          <p class="text-xs sm:text-sm text-gray-600">
+            Selecciona una o varias parcelas tratadas en la misma carga y hasta 4 productos. La dosis/ha se calcula automáticamente repartiendo el consumo total entre la superficie conjunta tratada.
+          </p>
+        </div>
+
+        <form id="form-tratamiento" onsubmit="handleRegistrarTratamiento(event)" class="mt-5 space-y-6">
+          <!-- Datos generales de la aplicación -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Fecha del Tratamiento *</label>
+              <input type="date" id="trat-fecha" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Equipo de Maquinaria / ROMA *</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="trat-equipo" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white font-medium" />
+                <button type="button" onclick="fijarEquipoMaquinaria()" class="px-3 py-2 rounded-xl bg-nhBlue hover:bg-blue-900 text-white text-xs font-bold whitespace-nowrap shadow-xs transition" title="Guardar este equipo como predeterminado para futuras aplicaciones">
+                  📌 Fijar
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Observaciones / Condiciones</label>
+              <input type="text" id="trat-obs" placeholder="Ej: Sin viento, temperatura 16ºC..." class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+            </div>
+          </div>
+
+          <!-- Paso 1: Selección de Parcelas en la misma carga -->
+          <div class="bg-blue-50/70 p-4 rounded-2xl border border-blue-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-extrabold text-nhBlue uppercase">1. Parcelas Tratadas en esta Carga</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="trat-parcela-selector" class="rounded-xl border border-gray-300 px-3 py-1.5 text-sm bg-white min-w-[240px]">
+                  <option value="">-- Seleccionar parcela --</option>
+                </select>
+                <button type="button" onclick="addParcelaToTratamiento()" class="px-3.5 py-1.5 rounded-xl bg-nhBlue hover:bg-blue-900 text-white text-xs font-bold shadow-xs transition">
+                  + Añadir Parcela
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-blue-200 bg-white">
+              <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-blue-900 text-white text-xs uppercase">
+                  <tr>
+                    <th class="px-3 py-2.5 text-left font-bold">Parcela</th>
+                    <th class="px-3 py-2.5 text-left font-bold">SIGPAC</th>
+                    <th class="px-3 py-2.5 text-left font-bold">Cultivo</th>
+                    <th class="px-3 py-2.5 text-right font-bold">Sup. Total</th>
+                    <th class="px-3 py-2.5 text-right font-bold">Sup. Tratada (ha)</th>
+                    <th class="px-3 py-2.5 text-center font-bold">Quitar</th>
+                  </tr>
+                </thead>
+                <tbody id="trat-parcelas-tbody" class="divide-y divide-gray-100"></tbody>
+                <tfoot class="bg-blue-50 font-bold text-sm">
+                  <tr>
+                    <td colspan="4" class="px-3 py-2.5 text-right text-nhBlue uppercase text-xs">Superficie Conjunta Tratada:</td>
+                    <td id="trat-superficie-total" class="px-3 py-2.5 text-right font-extrabold text-nhBlue">0,00 ha</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Paso 2: Hasta 4 Productos Fitosanitarios -->
+          <div class="bg-agro-50/80 p-4 rounded-2xl border border-agro-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-extrabold text-agro-900 uppercase">2. Productos Utilizados en la Mezcla (Hasta 4)</h3>
+                <p class="text-xs text-gray-600">Introduce la cantidad total gastada de cada producto; el sistema calculará la dosis/ha y descontará el stock.</p>
+              </div>
+              <button type="button" id="btn-add-trat-producto" onclick="addProductoRowToTratamiento()" class="px-3.5 py-1.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white text-xs font-bold shadow-xs transition">
+                + Añadir Producto (1/4)
+              </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-agro-200 bg-white">
+              <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-agro-800 text-white text-xs uppercase">
+                  <tr>
+                    <th class="px-3 py-2.5 text-left font-bold w-10">#</th>
+                    <th class="px-3 py-2.5 text-left font-bold">Producto Fitosanitario</th>
+                    <th class="px-3 py-2.5 text-right font-bold">Disponible</th>
+                    <th class="px-3 py-2.5 text-right font-bold">Cantidad Total Gastada</th>
+                    <th class="px-3 py-2.5 text-right font-bold">Dosis Calculada / ha</th>
+                    <th class="px-3 py-2.5 text-center font-bold w-14">Quitar</th>
+                  </tr>
+                </thead>
+                <tbody id="trat-productos-tbody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" onclick="resetTratamientoForm()" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50">
+              Reiniciar Formulario
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white text-sm font-bold shadow-md transition">
+              Guardar Tratamiento y Descontar Stock
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 5: SALIDA DIRECTA DE PRODUCTO
+    ==================================================================== -->
+    <section id="view-salidas" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 max-w-3xl mx-auto">
+        <div class="pb-4 border-b border-gray-200">
+          <h2 class="text-lg sm:text-xl font-bold text-agro-900">📤 Salida Directa de Almacén</h2>
+          <p class="text-xs sm:text-sm text-gray-600">Registra salidas manuales de producto sin asociar a un tratamiento de parcela (regularizaciones, devoluciones, etc.).</p>
+        </div>
+
+        <form id="form-salida-directa" onsubmit="handleRegistrarSalidaDirecta(event)" class="mt-5 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Producto Fitosanitario *</label>
+            <select id="sal-producto" onchange="updateSalidaStockInfo()" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm bg-white">
+              <option value="">-- Seleccionar producto --</option>
+            </select>
+            <p id="sal-stock-hint" class="text-xs text-gray-500 mt-1">Seleccione un producto para ver su stock disponible.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Fecha de Salida *</label>
+              <input type="date" id="sal-fecha" required class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Cantidad Utilizada / Retirada *</label>
+              <input type="number" step="0.001" min="0.001" id="sal-cantidad" required placeholder="Ej: 5.00" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Motivo / Concepto de Salida</label>
+            <input type="text" id="sal-motivo" placeholder="Ej: Regularización de inventario, envase deteriorado..." class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white" />
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-caseRed hover:bg-red-800 text-white text-sm font-bold shadow-md transition">
+              Registrar Salida y Descontar Stock
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 6: INFORMES Y TRAZABILIDAD (SIN CONSUMO POR CULTIVO)
+    ==================================================================== -->
+    <section id="view-informes" class="tab-view hidden space-y-6">
+      <!-- Resumen General de Superficie y Dosis Media -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-agro-900">📊 Informes de Consumo y Dosis Media por Hectárea</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Resumen consolidado de cantidades utilizadas por hectárea y superficie total acumulada tratada.</p>
+          </div>
+          <div class="bg-agro-100 px-4 py-2 rounded-xl border border-agro-200 text-right">
+            <span class="block text-[11px] font-bold text-agro-800 uppercase">Superficie Acumulada Tratada</span>
+            <span id="informe-sup-acumulada" class="text-xl font-extrabold text-agro-900">0,00 ha</span>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h3 class="text-xs font-extrabold uppercase text-gray-600 mb-2">Cantidades Utilizadas y Dosis Media por Hectárea (por Producto)</h3>
+          <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+            <table class="min-w-full divide-y divide-gray-200 text-xs sm:text-sm">
+              <thead class="bg-gray-100 text-gray-700">
+                <tr>
+                  <th class="px-3 py-2 text-left font-bold">Producto (HRAC)</th>
+                  <th class="px-3 py-2 text-right font-bold">Consumo Trat.</th>
+                  <th class="px-3 py-2 text-right font-bold">Sup. Tratada</th>
+                  <th class="px-3 py-2 text-right font-bold text-nhBlue">Dosis Media/ha</th>
+                </tr>
+              </thead>
+              <tbody id="informe-producto-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consumo e Historial de Tratamientos por Parcela -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <h2 class="text-lg font-bold text-agro-900">🔍 Trazabilidad y Consumo por Parcela</h2>
+            <p class="text-xs text-gray-600">Filtra por parcela para ver todos sus tratamientos, dosis/ha aplicadas y cantidad proporcional consumida.</p>
+          </div>
+          <select id="informe-parcela-filter" onchange="renderInformes()" class="rounded-xl border border-gray-300 px-3.5 py-2 text-sm bg-white min-w-[230px]">
+            <option value="ALL">Todas las parcelas</option>
+          </select>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-agro-100/80 text-agro-900 text-xs uppercase">
+              <tr>
+                <th class="px-3 py-3 text-left font-bold">Fecha</th>
+                <th class="px-3 py-3 text-left font-bold">Parcela</th>
+                <th class="px-3 py-3 text-left font-bold">Cultivo</th>
+                <th class="px-3 py-3 text-right font-bold">Sup. Tratada</th>
+                <th class="px-3 py-3 text-left font-bold">Productos Aplicados (Dosis/ha · Consumo Parcela)</th>
+              </tr>
+            </thead>
+            <tbody id="informe-parcelas-historial-tbody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 7: HISTORIAL DE MOVIMIENTOS (ENTRADAS Y SALIDAS)
+    ==================================================================== -->
+    <section id="view-historial" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-agro-900">🕒 Historial Completo de Movimientos</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Auditoría cronológica de todas las entradas por albarán y salidas por tratamientos o ajustes.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="hist-tipo-filter" onchange="renderHistorial()" class="rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white">
+              <option value="ALL">Todos los movimientos</option>
+              <option value="ENTRADA">Solo Entradas (+)</option>
+              <option value="SALIDA_TRATAMIENTO">Salidas por Tratamiento (-)</option>
+              <option value="SALIDA_DIRECTA">Salidas Directas (-)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-100 text-gray-700 text-xs uppercase">
+              <tr>
+                <th class="px-3 py-3 text-left font-bold">Fecha</th>
+                <th class="px-3 py-3 text-left font-bold">Tipo</th>
+                <th class="px-3 py-3 text-left font-bold">Producto</th>
+                <th class="px-3 py-3 text-right font-bold">Cantidad</th>
+                <th class="px-3 py-3 text-left font-bold">Referencia / Parcelas / Detalle</th>
+                <th class="px-3 py-3 text-center font-bold">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="historial-tbody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 8: CUADERNO DE CAMPO OFICIAL (EXPORTABLE A EXCEL Y PDF)
+    ==================================================================== -->
+    <section id="view-cuaderno" class="tab-view hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-200 no-print">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-agro-900">📒 Cuaderno de Campo de la Explotación</h2>
+            <p class="text-xs sm:text-sm text-gray-600">Registro oficial desglosado por parcela, cultivo, fecha, producto fitosanitario, registro ROPO, materia activa, HRAC, adventicia y dosis.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="exportCuadernoExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Exportar a Excel (.xls)
+            </button>
+            <button type="button" onclick="exportCuadernoPDF()" class="px-4 py-2.5 rounded-xl bg-caseRed hover:bg-red-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Exportar / Imprimir PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Datos de cabecera editables del titular de la explotación -->
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-agro-50/90 p-4 rounded-xl border border-agro-200 no-print">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 uppercase">Titular de la Explotación</label>
+            <input type="text" id="meta-titular" oninput="saveMetaExplotacion()" value="Jorge Navarro Perujo" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 uppercase">NIF</label>
+            <input type="text" id="meta-nif" oninput="saveMetaExplotacion()" value="72792066X" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 uppercase">REA</label>
+            <input type="text" id="meta-rea" oninput="saveMetaExplotacion()" value="ES170000048207" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 uppercase">SIEX</label>
+            <input type="text" id="meta-siex" oninput="saveMetaExplotacion()" value="ES000001469271" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 uppercase">Campaña Agrícola</label>
+            <input type="text" id="meta-campana" oninput="saveMetaExplotacion()" value="2026/2027" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white font-medium" />
+          </div>
+        </div>
+
+        <!-- Área imprimible del Cuaderno de Campo -->
+        <div id="printable-cuaderno" class="mt-5 bg-white p-4 rounded-xl border border-gray-200 space-y-4">
+          <div class="border-b-2 border-agro-800 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-agro-900 uppercase">Registro de Tratamientos Fitosanitarios · Cuaderno de Campo</h3>
+              <p class="text-xs text-gray-700 mt-0.5" id="print-meta-summary">
+                Titular: Jorge Navarro Perujo · NIF: 72792066X · REA: ES170000048207 · SIEX: ES000001469271 · Campaña: 2026/2027
+              </p>
+            </div>
+            <div class="text-xs text-gray-500">
+              Fecha emisión: <span id="print-fecha-emision"></span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table id="cuaderno-table" class="min-w-full divide-y divide-gray-300 text-xs">
+              <thead class="bg-agro-800 text-white">
+                <tr>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Fecha</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Parcela (ID · Nombre)</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Ref. SIGPAC (Mun/Pol/Parc/Rec)</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Cultivo</th>
+                  <th class="px-2.5 py-2.5 text-right font-bold">Sup. Trat. (ha)</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Producto Comercial</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Nº Reg. ROPO</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Materia Activa</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Grupo HRAC</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Adventicia / Plaga</th>
+                  <th class="px-2.5 py-2.5 text-right font-bold">Dosis / ha</th>
+                  <th class="px-2.5 py-2.5 text-right font-bold">Consumo Parcela</th>
+                  <th class="px-2.5 py-2.5 text-left font-bold">Equipo / Obs.</th>
+                </tr>
+              </thead>
+              <tbody id="cuaderno-tbody" class="divide-y divide-gray-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       PIE DE PÁGINA
+  ======================================================================== -->
+  <footer class="relative z-10 glass-card border-t border-agro-200 mt-10 py-4 px-4 text-center text-xs text-gray-600 no-print">
+    <p>
+      <strong>Explotación Agraria</strong> · Sistema local de trazabilidad fitosanitaria y Cuaderno de Campo.
+      Los datos se guardan automáticamente en este navegador. Recuerda descargar una <strong>Copia de Seguridad</strong> periódicamente.
+    </p>
+  </footer>
+
+  <!-- =======================================================================
+       NOTIFICACIÓN FLOTANTE (TOAST) Y MODAL DE CONFIRMACIÓN (SIN ALERT())
+  ======================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 space-y-4">
+      <h3 id="modal-title" class="text-lg font-bold text-gray-900">Confirmar Acción</h3>
+      <p id="modal-message" class="text-sm text-gray-600"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50">
+          Cancelar
+        </button>
+        <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-caseRed hover:bg-red-800 text-white text-sm font-bold shadow-sm">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       LÓGICA DE LA APLICACIÓN (JAVASCRIPT)
+  ======================================================================== -->
+  <script>
+    const STORAGE_KEY = 'agro_fito_explotacion_v1';
+    const DEFAULT_EQUIPO_MAQUINARIA = 'Pulverizador BRUN – 265000588573';
+
+    let appState = {
+      meta: {
+        titular: 'Jorge Navarro Perujo',
+        nif: '72792066X',
+        rea: 'ES170000048207',
+        siex: 'ES000001469271',
+        campana: '2026/2027',
+        equipoHabitual: DEFAULT_EQUIPO_MAQUINARIA
+      },
+      productos: [],
+      parcelas: [],
+      tratamientos: [],
+      movimientos: []
+    };
+
+    // Estado temporal del formulario de Entrada (1 a 3 materias activas)
+    let currentEntradaMaterias = [
+      { nombre: '', hrac: '', adventicia: '' }
+    ];
+
+    // Estado temporal del formulario de Tratamientos
+    let currentTratParcelas = [];
+    let currentTratProductos = [
+      { productoId: '', cantidad: '' }
+    ];
+
+    // Estado de ordenación del listado de parcelas
+    let parcelasSortField = 'numeracion';
+    let parcelasSortDir = 'asc';
+
+    let modalConfirmCallback = null;
+
+    // =========================================================================
+    // UTILIDADES GENERALES
+    // =========================================================================
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    function roundNum(num, decimals = 3) {
+      const factor = Math.pow(10, decimals);
+      return Math.round((Number(num) + Number.EPSILON) * factor) / factor;
+    }
+
+    function formatNum(num, decimals = 2) {
+      return Number(num || 0).toLocaleString('es-ES', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatDateES(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getProductMateriasList(p) {
+      if (Array.isArray(p.materias) && p.materias.length > 0) {
+        return p.materias;
+      }
+      return [{
+        nombre: p.materiaActiva || '-',
+        hrac: p.hrac || 'No aplica',
+        adventicia: p.adventicia || ''
+      }];
+    }
+
+    function formatProductMateriasHTML(p) {
+      const list = getProductMateriasList(p);
+      return list.map(m => `
+        <div class="mb-1 last:mb-0">
+          <span class="font-medium text-gray-800">${m.nombre}</span>
+          <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-nhBlue border border-blue-200">${m.hrac || 'N/A'}</span>
+          ${m.adventicia ? `<span class="block text-[11px] text-gray-500">🎯 ${m.adventicia}</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function formatProductMateriasText(p) {
+      const list = getProductMateriasList(p);
+      return list.map(m => {
+        const adv = m.adventicia ? ` [Adv: ${m.adventicia}]` : '';
+        return `${m.nombre} (${m.hrac || 'N/A'})${adv}`;
+      }).join(' + ');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-agro-800 text-white border-agro-600',
+        error: 'bg-caseRed text-white border-red-900',
+        info: 'bg-nhBlue text-white border-blue-900'
+      };
+      const icons = {
+        success: '✅',
+        error: '⚠️',
+        info: 'ℹ️'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span class="text-base leading-none">${icons[type] || 'ℹ️'}</span><span class="flex-1">${message}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      modalConfirmCallback = onConfirm;
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof modalConfirmCallback === 'function') {
+        modalConfirmCallback();
+      }
+      closeModal();
+    });
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+      const targetView = document.getElementById(`view-${tabId}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (targetBtn) targetBtn.classList.add('active');
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // PERSISTENCIA LOCALSTORAGE Y COPIAS DE SEGURIDAD JSON
+    // =========================================================================
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error guardando en localStorage:', err);
+        showToast('Error al guardar en el almacenamiento local del navegador.', 'error');
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            meta: {
+              titular: parsed.meta?.titular || 'Jorge Navarro Perujo',
+              nif: parsed.meta?.nif || '72792066X',
+              rea: parsed.meta?.rea || 'ES170000048207',
+              siex: parsed.meta?.siex || 'ES000001469271',
+              campana: parsed.meta?.campana || '2026/2027',
+              equipoHabitual: parsed.meta?.equipoHabitual || DEFAULT_EQUIPO_MAQUINARIA
+            },
+            productos: Array.isArray(parsed.productos) ? parsed.productos : [],
+            parcelas: Array.isArray(parsed.parcelas) ? parsed.parcelas : [],
+            tratamientos: Array.isArray(parsed.tratamientos) ? parsed.tratamientos : [],
+            movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : []
+          };
+        } else {
+          seedInitialDemoData();
+        }
+      } catch (err) {
+        console.error('Error leyendo localStorage:', err);
+        seedInitialDemoData();
+      }
+    }
+
+    function seedInitialDemoData() {
+      const prod1Id = generateId('prod');
+      const prod2Id = generateId('prod');
+
+      appState = {
+        meta: {
+          titular: 'Jorge Navarro Perujo',
+          nif: '72792066X',
+          rea: 'ES170000048207',
+          siex: 'ES000001469271',
+          campana: '2026/2027',
+          equipoHabitual: DEFAULT_EQUIPO_MAQUINARIA
+        },
+        productos: [
+          {
+            id: prod1Id,
+            nombre: 'Roundup Ultimate',
+            ropo: 'ES-00452',
+            materias: [
+              { nombre: 'Glifosato 45% (sal potásica)', hrac: 'Grupo 9 (G)', adventicia: 'Gramíneas y hoja ancha anual/vivaz' }
+            ],
+            unidad: 'L',
+            comprado: 60,
+            gastado: 20,
+            disponible: 40
+          },
+          {
+            id: prod2Id,
+            nombre: 'Atlantis Activ',
+            ropo: 'ES-01128',
+            materias: [
+              { nombre: 'Mesosulfurón-metil 3%', hrac: 'Grupo 2 (B)', adventicia: 'Vallico (Lolium) y bromo' },
+              { nombre: 'Iodosulfurón-metil-sodio 0,6%', hrac: 'Grupo 2 (B)', adventicia: 'Amapola y malas hierbas de hoja ancha' },
+              { nombre: 'Tiencarbazona-metil 1%', hrac: 'Grupo 2 (B)', adventicia: 'Avena loca y hierbas dicotiledóneas' }
+            ],
+            unidad: 'kg',
+            comprado: 15,
+            gastado: 6,
+            disponible: 9
+          }
+        ],
+        parcelas: [
+          {
+            id: 'parc_demo_1',
+            numeracion: 'P-01',
+            nombre: 'El Camino Real',
+            paraje: 'La Serna',
+            municipio: 'Santo Domingo de la Calzada',
+            poligono: '12',
+            parcela: '104',
+            recinto: '1',
+            superficie: 12.50,
+            cultivo: 'Trigo Blando'
+          },
+          {
+            id: 'parc_demo_2',
+            numeracion: 'P-02',
+            nombre: 'Valpierre Norte',
+            paraje: 'Llanos de Valpierre',
+            municipio: 'Bañares',
+            poligono: '5',
+            parcela: '88',
+            recinto: '2',
+            superficie: 7.50,
+            cultivo: 'Trigo Blando'
+          },
+          {
+            id: 'parc_demo_3',
+            numeracion: 'P-03',
+            nombre: 'La Hoya del Río',
+            paraje: 'Soto del Oja',
+            municipio: 'Santo Domingo de la Calzada',
+            poligono: '18',
+            parcela: '312',
+            recinto: '1',
+            superficie: 6.00,
+            cultivo: 'Cebada'
+          },
+          {
+            id: 'parc_demo_4',
+            numeracion: 'P-04',
+            nombre: 'Viña San Martín',
+            paraje: 'Alto de la Cruz',
+            municipio: 'Castañares de Rioja',
+            poligono: '3',
+            parcela: '45',
+            recinto: '3',
+            superficie: 4.20,
+            cultivo: 'Viñedo'
+          }
+        ],
+        tratamientos: [
+          {
+            id: 'trat_demo_1',
+            fecha: '2026-03-14',
+            equipo: DEFAULT_EQUIPO_MAQUINARIA,
+            obs: 'Herbicida post-emergencia cereal en una misma carga',
+            superficieConjunta: 20.00,
+            parcelas: [
+              {
+                parcelaId: 'parc_demo_1',
+                numeracion: 'P-01',
+                nombre: 'El Camino Real',
+                paraje: 'La Serna',
+                municipio: 'Santo Domingo de la Calzada',
+                poligono: '12',
+                parcela: '104',
+                recinto: '1',
+                cultivo: 'Trigo Blando',
+                supTotal: 12.50,
+                supTratada: 12.50
+              },
+              {
+                parcelaId: 'parc_demo_2',
+                numeracion: 'P-02',
+                nombre: 'Valpierre Norte',
+                paraje: 'Llanos de Valpierre',
+                municipio: 'Bañares',
+                poligono: '5',
+                parcela: '88',
+                recinto: '2',
+                cultivo: 'Trigo Blando',
+                supTotal: 7.50,
+                supTratada: 7.50
+              }
+            ],
+            productos: [
+              {
+                productoId: prod1Id,
+                nombre: 'Roundup Ultimate',
+                ropo: 'ES-00452',
+                materias: [
+                  { nombre: 'Glifosato 45% (sal potásica)', hrac: 'Grupo 9 (G)', adventicia: 'Gramíneas y hoja ancha anual/vivaz' }
+                ],
+                unidad: 'L',
+                cantidadTotal: 20,
+                dosisHa: 1.000
+              },
+              {
+                productoId: prod2Id,
+                nombre: 'Atlantis Activ',
+                ropo: 'ES-01128',
+                materias: [
+                  { nombre: 'Mesosulfurón-metil 3%', hrac: 'Grupo 2 (B)', adventicia: 'Vallico (Lolium) y bromo' },
+                  { nombre: 'Iodosulfurón-metil-sodio 0,6%', hrac: 'Grupo 2 (B)', adventicia: 'Amapola y malas hierbas de hoja ancha' },
+                  { nombre: 'Tiencarbazona-metil 1%', hrac: 'Grupo 2 (B)', adventicia: 'Avena loca y hierbas dicotiledóneas' }
+                ],
+                unidad: 'kg',
+                cantidadTotal: 6,
+                dosisHa: 0.300
+              }
+            ]
+          }
+        ],
+        movimientos: [
+          {
+            id: generateId('mov'),
+            fecha: '2026-02-10',
+            tipo: 'ENTRADA',
+            productoId: prod1Id,
+            productoNombre: 'Roundup Ultimate',
+            unidad: 'L',
+            cantidad: 60,
+            detalle: 'Albarán: ALB-2026-0089 · ROPO: ES-00452'
+          },
+          {
+            id: generateId('mov'),
+            fecha: '2026-02-18',
+            tipo: 'ENTRADA',
+            productoId: prod2Id,
+            productoNombre: 'Atlantis Activ',
+            unidad: 'kg',
+            cantidad: 15,
+            detalle: 'Albarán: ALB-2026-0114 · ROPO: ES-01128'
+          },
+          {
+            id: generateId('mov'),
+            fecha: '2026-03-14',
+            tipo: 'SALIDA_TRATAMIENTO',
+            tratamientoId: 'trat_demo_1',
+            productoId: prod1Id,
+            productoNombre: 'Roundup Ultimate',
+            unidad: 'L',
+            cantidad: 20,
+            detalle: 'Tratamiento en 2 parcelas (20,00 ha) · Dosis: 1,000 L/ha'
+          },
+          {
+            id: generateId('mov'),
+            fecha: '2026-03-14',
+            tipo: 'SALIDA_TRATAMIENTO',
+            tratamientoId: 'trat_demo_1',
+            productoId: prod2Id,
+            productoNombre: 'Atlantis Activ',
+            unidad: 'kg',
+            cantidad: 6,
+            detalle: 'Tratamiento en 2 parcelas (20,00 ha) · Dosis: 0,300 kg/ha'
+          }
+        ]
+      };
+      saveToStorage();
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const fecha = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `copia_seguridad_explotacion_${fecha}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Copia de seguridad descargada correctamente.', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.productos || !imported.parcelas || !imported.movimientos) {
+            throw new Error('Formato de archivo no válido.');
+          }
+          openModal(
+            'Restaurar Copia de Seguridad',
+            'Se reemplazarán todos los datos actuales por los del archivo seleccionado. ¿Deseas continuar?',
+            () => {
+              appState = {
+                meta: {
+                  titular: imported.meta?.titular || 'Jorge Navarro Perujo',
+                  nif: imported.meta?.nif || '72792066X',
+                  rea: imported.meta?.rea || 'ES170000048207',
+                  siex: imported.meta?.siex || 'ES000001469271',
+                  campana: imported.meta?.campana || '2026/2027',
+                  equipoHabitual: imported.meta?.equipoHabitual || DEFAULT_EQUIPO_MAQUINARIA
+                },
+                productos: imported.productos || [],
+                parcelas: imported.parcelas || [],
+                tratamientos: imported.tratamientos || [],
+                movimientos: imported.movimientos || []
+              };
+              saveToStorage();
+              renderAll();
+              showToast('Datos restaurados correctamente.', 'success');
+            }
+          );
+        } catch (err) {
+          showToast('El archivo JSON no es válido o está dañado.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmarBorradoSelectivo() {
+      const tipo = document.getElementById('select-borrado-tipo')?.value || 'parcelas';
+      const configuraciones = {
+        parcelas: {
+          titulo: 'Borrar Todas las Parcelas',
+          mensaje: 'Se eliminarán permanentemente todas las parcelas SIGPAC registradas en la aplicación. ¿Deseas continuar?',
+          accion: () => {
+            appState.parcelas = [];
+            currentTratParcelas = [];
+          },
+          exito: 'Todas las parcelas han sido eliminadas.'
+        },
+        tratamientos: {
+          titulo: 'Borrar Todos los Tratamientos',
+          mensaje: 'Se eliminarán todos los tratamientos del Cuaderno de Campo y sus salidas asociadas (restaurando el stock consumido por ellos). ¿Deseas continuar?',
+          accion: () => {
+            appState.movimientos
+              .filter(m => m.tipo === 'SALIDA_TRATAMIENTO')
+              .forEach(rm => {
+                const prod = appState.productos.find(p => p.id === rm.productoId);
+                if (prod) {
+                  prod.gastado = roundNum(Math.max(0, prod.gastado - rm.cantidad), 3);
+                  prod.disponible = roundNum(prod.disponible + rm.cantidad, 3);
+                }
+              });
+            appState.movimientos = appState.movimientos.filter(m => m.tipo !== 'SALIDA_TRATAMIENTO');
+            appState.tratamientos = [];
+          },
+          exito: 'Todos los tratamientos han sido eliminados y el stock restaurado.'
+        },
+        movimientos: {
+          titulo: 'Borrar Historial de Movimientos',
+          mensaje: 'Se vaciará el registro histórico de entradas y salidas (manteniendo el saldo actual de stock). ¿Deseas continuar?',
+          accion: () => {
+            appState.movimientos = [];
+          },
+          exito: 'Historial de movimientos vaciado.'
+        },
+        productos: {
+          titulo: 'Borrar Todos los Productos y Stock',
+          mensaje: 'Se eliminarán todos los productos fitosanitarios dados de alta en el almacén. ¿Deseas continuar?',
+          accion: () => {
+            appState.productos = [];
+            currentTratProductos = [{ productoId: '', cantidad: '' }];
+          },
+          exito: 'Todos los productos han sido eliminados del almacén.'
+        },
+        todo: {
+          titulo: 'Borrar Todos los Datos de la Explotación',
+          mensaje: 'ATENCIÓN: Se borrarán por completo las parcelas, productos, existencias, tratamientos e historial de movimientos. ¿Estás seguro?',
+          accion: () => {
+            appState.parcelas = [];
+            appState.productos = [];
+            appState.tratamientos = [];
+            appState.movimientos = [];
+            currentTratParcelas = [];
+            currentTratProductos = [{ productoId: '', cantidad: '' }];
+          },
+          exito: 'Todos los datos de la aplicación han sido eliminados.'
+        }
+      };
+
+      const cfg = configuraciones[tipo];
+      if (!cfg) return;
+
+      openModal(cfg.titulo, cfg.mensaje, () => {
+        cfg.accion();
+        saveToStorage();
+        renderAll();
+        showToast(cfg.exito, 'info');
+      });
+    }
+
+    // =========================================================================
+    // 1. ENTRADA DE PRODUCTOS (HASTA 3 MATERIAS ACTIVAS POR PRODUCTO)
+    // =========================================================================
+    function renderMateriasActivasEntrada() {
+      const container = document.getElementById('materias-activas-container');
+      const addBtn = document.getElementById('btn-add-materia');
+      if (!container) return;
+
+      container.innerHTML = currentEntradaMaterias.map((m, idx) => `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end bg-white p-3 rounded-xl border border-gray-200 shadow-2xs">
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">Materia Activa ${idx + 1} *</label>
+            <input type="text" value="${m.nombre.replace(/"/g, '&quot;')}" oninput="updateMateriaActivaField(${idx}, 'nombre', this.value)" required placeholder="Ej: Mesosulfurón-metil 3%" class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">Grupo HRAC *</label>
+            <select onchange="updateMateriaActivaField(${idx}, 'hrac', this.value)" required class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm bg-white">
+              <option value="">-- Seleccionar --</option>
+              <option value="Grupo 1 (A)" ${m.hrac === 'Grupo 1 (A)' ? 'selected' : ''}>Grupo 1 (A) - Inhibidores ACCasa</option>
+              <option value="Grupo 2 (B)" ${m.hrac === 'Grupo 2 (B)' ? 'selected' : ''}>Grupo 2 (B) - Inhibidores ALS</option>
+              <option value="Grupo 3 (K1)" ${m.hrac === 'Grupo 3 (K1)' ? 'selected' : ''}>Grupo 3 (K1) - Microtúbulos</option>
+              <option value="Grupo 4 (O)" ${m.hrac === 'Grupo 4 (O)' ? 'selected' : ''}>Grupo 4 (O) - Auxinas sintéticas</option>
+              <option value="Grupo 5 (C1)" ${m.hrac === 'Grupo 5 (C1)' ? 'selected' : ''}>Grupo 5 (C1) - Fotosistema II</option>
+              <option value="Grupo 6 (C3)" ${m.hrac === 'Grupo 6 (C3)' ? 'selected' : ''}>Grupo 6 (C3) - Nitrilos</option>
+              <option value="Grupo 9 (G)" ${m.hrac === 'Grupo 9 (G)' ? 'selected' : ''}>Grupo 9 (G) - Inhibidores EPSPS (Glifosato)</option>
+              <option value="Grupo 10 (H)" ${m.hrac === 'Grupo 10 (H)' ? 'selected' : ''}>Grupo 10 (H) - Glutamina sintetasa</option>
+              <option value="Grupo 12 (F1)" ${m.hrac === 'Grupo 12 (F1)' ? 'selected' : ''}>Grupo 12 (F1) - Carotenoides</option>
+              <option value="Grupo 14 (E)" ${m.hrac === 'Grupo 14 (E)' ? 'selected' : ''}>Grupo 14 (E) - Inhibidores PPO</option>
+              <option value="Grupo 15 (K3)" ${m.hrac === 'Grupo 15 (K3)' ? 'selected' : ''}>Grupo 15 (K3) - Ácidos grasos</option>
+              <option value="Grupo 22 (D)" ${m.hrac === 'Grupo 22 (D)' ? 'selected' : ''}>Grupo 22 (D) - Fotosistema I</option>
+              <option value="No aplica (Fungicida/Insecticida)" ${m.hrac === 'No aplica (Fungicida/Insecticida)' ? 'selected' : ''}>No aplica (Fungicida / Insecticida / Otro)</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">Adventicia / Plaga a combatir *</label>
+            <input type="text" value="${m.adventicia.replace(/"/g, '&quot;')}" oninput="updateMateriaActivaField(${idx}, 'adventicia', this.value)" required placeholder="Ej: Vallico, amapola, roya..." class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-1 flex justify-end">
+            ${currentEntradaMaterias.length > 1
+              ? `<button type="button" onclick="removeMateriaActivaRow(${idx})" class="p-2 rounded-lg text-red-600 hover:bg-red-50 font-bold text-xs" title="Eliminar esta materia activa">✕</button>`
+              : `<span class="text-[11px] text-gray-400 px-2 py-1.5">Oblig.</span>`
+            }
+          </div>
+        </div>
+      `).join('');
+
+      if (addBtn) {
+        if (currentEntradaMaterias.length >= 3) {
+          addBtn.disabled = true;
+          addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          addBtn.textContent = 'Máximo alcanzado (3/3)';
+        } else {
+          addBtn.disabled = false;
+          addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          addBtn.textContent = `+ Añadir Materia Activa (${currentEntradaMaterias.length}/3)`;
+        }
+      }
+    }
+
+    function addMateriaActivaRow() {
+      if (currentEntradaMaterias.length >= 3) {
+        showToast('Solo se permiten hasta 3 materias activas por producto.', 'error');
+        return;
+      }
+      currentEntradaMaterias.push({ nombre: '', hrac: '', adventicia: '' });
+      renderMateriasActivasEntrada();
+    }
+
+    function removeMateriaActivaRow(idx) {
+      if (currentEntradaMaterias.length <= 1) return;
+      currentEntradaMaterias.splice(idx, 1);
+      renderMateriasActivasEntrada();
+    }
+
+    function updateMateriaActivaField(idx, field, val) {
+      if (currentEntradaMaterias[idx]) {
+        currentEntradaMaterias[idx][field] = val;
+      }
+    }
+
+    function resetFormEntrada() {
+      currentEntradaMaterias = [{ nombre: '', hrac: '', adventicia: '' }];
+      renderMateriasActivasEntrada();
+      const fechaEl = document.getElementById('ent-fecha');
+      if (fechaEl) fechaEl.value = new Date().toISOString().split('T')[0];
+    }
+
+    function handleRegistrarEntrada(e) {
+      e.preventDefault();
+      const fecha = document.getElementById('ent-fecha').value;
+      const albaran = document.getElementById('ent-albaran').value.trim();
+      const nombre = document.getElementById('ent-nombre').value.trim();
+      const ropo = document.getElementById('ent-ropo').value.trim().toUpperCase();
+      const cantidad = roundNum(parseFloat(document.getElementById('ent-cantidad').value), 3);
+      const unidad = document.getElementById('ent-unidad').value;
+
+      if (!fecha || !albaran || !nombre || !ropo || isNaN(cantidad) || cantidad <= 0) {
+        showToast('Por favor, completa todos los campos obligatorios correctamente.', 'error');
+        return;
+      }
+
+      const materiasValidas = currentEntradaMaterias.map(m => ({
+        nombre: m.nombre.trim(),
+        hrac: m.hrac.trim(),
+        adventicia: m.adventicia.trim()
+      }));
+
+      if (materiasValidas.some(m => !m.nombre || !m.hrac || !m.adventicia)) {
+        showToast('Completa el nombre, grupo HRAC y adventicia de todas las materias activas.', 'error');
+        return;
+      }
+
+      let producto = appState.productos.find(
+        p => p.nombre.toLowerCase() === nombre.toLowerCase() && p.ropo.toLowerCase() === ropo.toLowerCase()
+      );
+
+      if (producto) {
+        producto.comprado = roundNum(producto.comprado + cantidad, 3);
+        producto.disponible = roundNum(producto.disponible + cantidad, 3);
+        producto.materias = materiasValidas;
+        producto.unidad = unidad;
+      } else {
+        producto = {
+          id: generateId('prod'),
+          nombre,
+          ropo,
+          materias: materiasValidas,
+          unidad,
+          comprado: cantidad,
+          gastado: 0,
+          disponible: cantidad
+        };
+        appState.productos.push(producto);
+      }
+
+      appState.movimientos.unshift({
+        id: generateId('mov'),
+        fecha,
+        tipo: 'ENTRADA',
+        productoId: producto.id,
+        productoNombre: producto.nombre,
+        unidad: producto.unidad,
+        cantidad,
+        detalle: `Albarán: ${albaran} · ROPO: ${ropo} · ${materiasValidas.length} mat. activa(s)`
+      });
+
+      saveToStorage();
+      document.getElementById('form-entrada').reset();
+      resetFormEntrada();
+      renderAll();
+      showToast(`Entrada registrada: +${formatNum(cantidad, 2)} ${unidad} de ${nombre}.`, 'success');
+    }
+
+    function autoFillProductDetails() {
+      const nombreVal = document.getElementById('ent-nombre').value.trim().toLowerCase();
+      const existing = appState.productos.find(p => p.nombre.toLowerCase() === nombreVal);
+      if (existing) {
+        document.getElementById('ent-ropo').value = existing.ropo;
+        document.getElementById('ent-unidad').value = existing.unidad;
+        const mats = getProductMateriasList(existing);
+        currentEntradaMaterias = mats.map(m => ({
+          nombre: m.nombre || '',
+          hrac: m.hrac || '',
+          adventicia: m.adventicia || ''
+        }));
+        renderMateriasActivasEntrada();
+        showToast('Datos autocompletados de un producto existente en tu almacén.', 'info');
+      }
+    }
+
+    // =========================================================================
+    // 2. CONTROL DE EXISTENCIAS Y SELECTORES
+    // =========================================================================
+    function renderExistencias() {
+      const tbody = document.getElementById('existencias-tbody');
+      if (!tbody) return;
+      const query = (document.getElementById('search-existencias')?.value || '').trim().toLowerCase();
+      const estadoFilter = document.getElementById('filter-estado-existencias')?.value || 'ALL';
+
+      const filtered = appState.productos.filter(p => {
+        const materiasTxt = formatProductMateriasText(p).toLowerCase();
+        const matchesQuery =
+          p.nombre.toLowerCase().includes(query) ||
+          p.ropo.toLowerCase().includes(query) ||
+          materiasTxt.includes(query);
+
+        if (!matchesQuery) return false;
+
+        if (estadoFilter === 'DISPONIBLE') {
+          return p.disponible > 0;
+        }
+        if (estadoFilter === 'BAJO') {
+          return p.disponible > 0 && p.disponible <= p.comprado * 0.2;
+        }
+        if (estadoFilter === 'AGOTADO') {
+          return p.disponible <= 0;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-4 py-8 text-center text-gray-500 text-sm">
+              No se encontraron productos que coincidan con los filtros seleccionados.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        let badge = '';
+        if (p.disponible <= 0) {
+          badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">Agotado</span>`;
+        } else if (p.disponible <= p.comprado * 0.2) {
+          badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Stock Bajo</span>`;
+        } else {
+          badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Disponible</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-agro-50/60 transition align-top">
+            <td class="px-4 py-3 font-bold text-gray-900">${p.nombre}</td>
+            <td class="px-4 py-3 font-mono text-xs text-gray-600">${p.ropo}</td>
+            <td class="px-4 py-3 text-gray-700">${formatProductMateriasHTML(p)}</td>
+            <td class="px-4 py-3 text-right text-gray-700 font-medium">${formatNum(p.comprado, 2)} ${p.unidad}</td>
+            <td class="px-4 py-3 text-right text-gray-700 font-medium">${formatNum(p.gastado, 2)} ${p.unidad}</td>
+            <td class="px-4 py-3 text-right font-extrabold ${p.disponible > 0 ? 'text-agro-800' : 'text-red-600'}">
+              ${formatNum(p.disponible, 2)} ${p.unidad}
+            </td>
+            <td class="px-4 py-3 text-center">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateSelectors() {
+      const datalist = document.getElementById('productos-datalist');
+      if (datalist) {
+        datalist.innerHTML = appState.productos.map(p => `<option value="${p.nombre}">`).join('');
+      }
+
+      const salSelect = document.getElementById('sal-producto');
+      if (salSelect) {
+        const prevSal = salSelect.value;
+        salSelect.innerHTML = `<option value="">-- Seleccionar producto --</option>` +
+          appState.productos.map(p => `<option value="${p.id}">${p.nombre} (${p.ropo}) · Disp: ${formatNum(p.disponible, 2)} ${p.unidad}</option>`).join('');
+        salSelect.value = prevSal;
+      }
+
+      const tratParcSel = document.getElementById('trat-parcela-selector');
+      if (tratParcSel) {
+        tratParcSel.innerHTML = `<option value="">-- Seleccionar parcela --</option>` +
+          appState.parcelas.map(p => `<option value="${p.id}">${p.numeracion} · ${p.nombre} [Pol ${p.poligono}/Parc ${p.parcela}/Rec ${p.recinto || '1'}] (${p.cultivo} · ${formatNum(p.superficie, 2)} ha)</option>`).join('');
+      }
+
+      const infParcSel = document.getElementById('informe-parcela-filter');
+      if (infParcSel) {
+        const prevInf = infParcSel.value || 'ALL';
+        infParcSel.innerHTML = `<option value="ALL">Todas las parcelas</option>` +
+          appState.parcelas.map(p => `<option value="${p.id}">${p.numeracion} · ${p.nombre} (${p.cultivo})</option>`).join('');
+        infParcSel.value = prevInf;
+      }
+    }
+
+    // =========================================================================
+    // 3. SALIDA DIRECTA DE PRODUCTO
+    // =========================================================================
+    function updateSalidaStockInfo() {
+      const prodId = document.getElementById('sal-producto').value;
+      const hint = document.getElementById('sal-stock-hint');
+      const prod = appState.productos.find(p => p.id === prodId);
+      if (!prod) {
+        hint.textContent = 'Seleccione un producto para ver su stock disponible.';
+        hint.className = 'text-xs text-gray-500 mt-1';
+        return;
+      }
+      hint.textContent = `Existencias disponibles: ${formatNum(prod.disponible, 3)} ${prod.unidad}`;
+      hint.className = `text-xs font-bold mt-1 ${prod.disponible > 0 ? 'text-agro-800' : 'text-red-600'}`;
+    }
+
+    function handleRegistrarSalidaDirecta(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('sal-producto').value;
+      const fecha = document.getElementById('sal-fecha').value;
+      const cantidad = roundNum(parseFloat(document.getElementById('sal-cantidad').value), 3);
+      const motivo = document.getElementById('sal-motivo').value.trim() || 'Salida directa de almacén';
+
+      const prod = appState.productos.find(p => p.id === prodId);
+      if (!prod) {
+        showToast('Selecciona un producto válido.', 'error');
+        return;
+      }
+      if (isNaN(cantidad) || cantidad <= 0) {
+        showToast('La cantidad debe ser mayor que cero.', 'error');
+        return;
+      }
+      if (cantidad > prod.disponible) {
+        showToast(`Stock insuficiente de "${prod.nombre}". Disponible: ${formatNum(prod.disponible, 3)} ${prod.unidad}.`, 'error');
+        return;
+      }
+
+      prod.gastado = roundNum(prod.gastado + cantidad, 3);
+      prod.disponible = roundNum(prod.disponible - cantidad, 3);
+
+      appState.movimientos.unshift({
+        id: generateId('mov'),
+        fecha,
+        tipo: 'SALIDA_DIRECTA',
+        productoId: prod.id,
+        productoNombre: prod.nombre,
+        unidad: prod.unidad,
+        cantidad,
+        detalle: motivo
+      });
+
+      saveToStorage();
+      document.getElementById('form-salida-directa').reset();
+      document.getElementById('sal-fecha').value = new Date().toISOString().split('T')[0];
+      updateSalidaStockInfo();
+      renderAll();
+      showToast(`Salida registrada: -${formatNum(cantidad, 2)} ${prod.unidad} de ${prod.nombre}.`, 'success');
+    }
+
+    // =========================================================================
+    // 4. PARCELAS SIGPAC (ORDENACIÓN EN TODAS LAS COLUMNAS + IMPORTAR/EXPORTAR)
+    // =========================================================================
+    function handleGuardarParcela(e) {
+      e.preventDefault();
+      const editId = document.getElementById('parc-edit-id').value;
+      const data = {
+        numeracion: document.getElementById('parc-numeracion').value.trim(),
+        nombre: document.getElementById('parc-nombre').value.trim(),
+        paraje: document.getElementById('parc-paraje').value.trim(),
+        municipio: document.getElementById('parc-municipio').value.trim(),
+        poligono: document.getElementById('parc-poligono').value.trim(),
+        parcela: document.getElementById('parc-parcela').value.trim(),
+        recinto: document.getElementById('parc-recinto').value.trim(),
+        superficie: roundNum(parseFloat(document.getElementById('parc-superficie').value), 4),
+        cultivo: document.getElementById('parc-cultivo').value.trim()
+      };
+
+      if (isNaN(data.superficie) || data.superficie <= 0) {
+        showToast('La superficie debe ser mayor que 0 ha.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = appState.parcelas.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          appState.parcelas[idx] = { ...appState.parcelas[idx], ...data };
+          showToast(`Parcela ${data.numeracion} · ${data.nombre} actualizada.`, 'success');
+        }
+        cancelEditParcela();
+      } else {
+        appState.parcelas.push({
+          id: generateId('parc'),
+          ...data
+        });
+        document.getElementById('form-parcela').reset();
+        showToast(`Parcela ${data.numeracion} · ${data.nombre} añadida correctamente.`, 'success');
+      }
+
+      saveToStorage();
+      renderAll();
+    }
+
+    function editParcela(id) {
+      const p = appState.parcelas.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('parc-edit-id').value = p.id;
+      document.getElementById('parc-numeracion').value = p.numeracion;
+      document.getElementById('parc-nombre').value = p.nombre;
+      document.getElementById('parc-paraje').value = p.paraje;
+      document.getElementById('parc-municipio').value = p.municipio;
+      document.getElementById('parc-poligono').value = p.poligono;
+      document.getElementById('parc-parcela').value = p.parcela;
+      document.getElementById('parc-recinto').value = p.recinto || '1';
+      document.getElementById('parc-superficie').value = p.superficie;
+      document.getElementById('parc-cultivo').value = p.cultivo;
+
+      document.getElementById('btn-submit-parcela').textContent = 'Actualizar Parcela';
+      document.getElementById('btn-cancel-edit-parcela').classList.remove('hidden');
+      document.getElementById('form-parcela').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEditParcela() {
+      document.getElementById('parc-edit-id').value = '';
+      document.getElementById('form-parcela').reset();
+      document.getElementById('btn-submit-parcela').textContent = 'Guardar Parcela';
+      document.getElementById('btn-cancel-edit-parcela').classList.add('hidden');
+    }
+
+    function deleteParcela(id) {
+      const p = appState.parcelas.find(item => item.id === id);
+      if (!p) return;
+      openModal(
+        'Eliminar Parcela',
+        `¿Desea eliminar la parcela "${p.numeracion} - ${p.nombre}"? Los tratamientos históricos ya registrados conservarán sus datos.`,
+        () => {
+          appState.parcelas = appState.parcelas.filter(item => item.id !== id);
+          saveToStorage();
+          renderAll();
+          showToast('Parcela eliminada.', 'info');
+        }
+      );
+    }
+
+    function getSortedParcelas() {
+      const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+      const dir = parcelasSortDir === 'asc' ? 1 : -1;
+
+      return [...appState.parcelas].sort((a, b) => {
+        if (parcelasSortField === 'superficie') {
+          const diff = (Number(a.superficie) || 0) - (Number(b.superficie) || 0);
+          if (diff !== 0) return diff * dir;
+          return collator.compare(a.numeracion || '', b.numeracion || '');
+        }
+
+        const valA = String(a[parcelasSortField] ?? '');
+        const valB = String(b[parcelasSortField] ?? '');
+        const cmp = collator.compare(valA, valB);
+        if (cmp !== 0) return cmp * dir;
+        return collator.compare(a.numeracion || '', b.numeracion || '');
+      });
+    }
+
+    function updateParcelasSortUI() {
+      const selectEl = document.getElementById('sort-parcelas-select');
+      if (selectEl) {
+        selectEl.value = `${parcelasSortField}-${parcelasSortDir}`;
+      }
+
+      const sortableFields = [
+        'numeracion',
+        'nombre',
+        'paraje',
+        'municipio',
+        'poligono',
+        'parcela',
+        'recinto',
+        'superficie',
+        'cultivo'
+      ];
+
+      sortableFields.forEach(field => {
+        const iconEl = document.getElementById(`sort-icon-${field}`);
+        if (!iconEl) return;
+        if (parcelasSortField === field) {
+          iconEl.textContent = parcelasSortDir === 'asc' ? '↑' : '↓';
+          iconEl.className = 'ml-1 text-amber-300 font-extrabold';
+        } else {
+          iconEl.textContent = '↕';
+          iconEl.className = 'ml-1 text-agro-200/50';
+        }
+      });
+    }
+
+    function toggleParcelasSort(field) {
+      if (parcelasSortField === field) {
+        parcelasSortDir = parcelasSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        parcelasSortField = field;
+        parcelasSortDir = 'asc';
+      }
+      renderParcelas();
+    }
+
+    function setParcelasSortFromSelect(value) {
+      const [field, dir] = value.split('-');
+      parcelasSortField = field || 'numeracion';
+      parcelasSortDir = dir || 'asc';
+      renderParcelas();
+    }
+
+    function renderParcelas() {
+      const tbody = document.getElementById('parcelas-tbody');
+      if (!tbody) return;
+      updateParcelasSortUI();
+
+      const sortedParcelas = getSortedParcelas();
+      if (sortedParcelas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-gray-500 text-sm">No hay parcelas registradas. Añada su primera parcela en el formulario superior o impórtelas desde Excel.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sortedParcelas.map(p => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="px-3 py-2.5 font-bold text-nhBlue">${p.numeracion}</td>
+          <td class="px-3 py-2.5 font-bold text-gray-900">${p.nombre}</td>
+          <td class="px-3 py-2.5 text-gray-700">${p.paraje}</td>
+          <td class="px-3 py-2.5 text-gray-700">${p.municipio}</td>
+          <td class="px-3 py-2.5 text-center font-mono text-xs">${p.poligono}</td>
+          <td class="px-3 py-2.5 text-center font-mono text-xs">${p.parcela}</td>
+          <td class="px-3 py-2.5 text-center font-mono text-xs">${p.recinto || '1'}</td>
+          <td class="px-3 py-2.5 text-right font-extrabold text-gray-900">${formatNum(p.superficie, 2)} ha</td>
+          <td class="px-3 py-2.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-agro-100 text-agro-900">${p.cultivo}</span></td>
+          <td class="px-3 py-2.5 text-center whitespace-nowrap space-x-1 no-print">
+            <button onclick="editParcela('${p.id}')" class="px-2 py-1 rounded-lg text-xs font-semibold text-nhBlue hover:bg-blue-100">Editar</button>
+            <button onclick="deleteParcela('${p.id}')" class="px-2 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50">Borrar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function normalizeHeaderKey(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function handleImportParcelasExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('La librería de lectura de Excel no se cargó. Comprueba tu conexión a internet.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+
+          const rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+          if (!rawRows || rawRows.length === 0) {
+            showToast('El archivo Excel está vacío.', 'error');
+            return;
+          }
+
+          let headerRowIndex = -1;
+          for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
+            const normRow = rawRows[i].map(cell => normalizeHeaderKey(cell));
+            const matches = normRow.filter(k =>
+              ['num', 'numero', 'numeracion', 'termino', 'municipio', 'descripcion', 'poligono', 'parcela'].includes(k)
+            );
+            if (matches.length >= 3) {
+              headerRowIndex = i;
+              break;
+            }
+          }
+
+          if (headerRowIndex === -1) {
+            showToast('No se encontraron las columnas esperadas (Num., Termino, Descripción, Paraje, Polígono, Parcela, Recinto, Sup. (Ha), Cultivo).', 'error');
+            return;
+          }
+
+          const headers = rawRows[headerRowIndex].map(h => normalizeHeaderKey(h));
+          const findColIdx = (aliases) => headers.findIndex(h => aliases.includes(h));
+
+          const colIdx = {
+            numeracion: findColIdx(['num', 'numero', 'numeracion', 'numeracionid', 'id']),
+            municipio: findColIdx(['termino', 'terminomunicipal', 'municipio']),
+            nombre: findColIdx(['descripcion', 'nombre', 'nombreidentificativo']),
+            paraje: findColIdx(['paraje']),
+            poligono: findColIdx(['poligono', 'pol']),
+            parcela: findColIdx(['parcela', 'parc']),
+            recinto: findColIdx(['recinto', 'rec']),
+            superficie: findColIdx(['supha', 'superficieha', 'superficie', 'sup']),
+            cultivo: findColIdx(['cultivo'])
+          };
+
+          let importadas = 0;
+          let actualizadas = 0;
+
+          for (let r = headerRowIndex + 1; r < rawRows.length; r++) {
+            const row = rawRows[r];
+            if (!row || row.every(cell => String(cell).trim() === '')) continue;
+
+            const getVal = (idx) => (idx !== -1 && row[idx] !== undefined && row[idx] !== null) ? String(row[idx]).trim() : '';
+
+            const numeracion = getVal(colIdx.numeracion) || `P-${appState.parcelas.length + importadas + 1}`;
+            const municipio = getVal(colIdx.municipio);
+            const nombre = getVal(colIdx.nombre);
+            const paraje = getVal(colIdx.paraje) || '-';
+            const poligono = getVal(colIdx.poligono);
+            const parcela = getVal(colIdx.parcela);
+            const recinto = getVal(colIdx.recinto) || '1';
+            const cultivo = getVal(colIdx.cultivo) || 'Sin especificar';
+
+            const supRaw = getVal(colIdx.superficie).replace(/\./g, (m, offset, str) => {
+              return str.includes(',') ? '' : '.';
+            }).replace(',', '.').replace(/[^0-9.-]/g, '');
+            const superficie = roundNum(parseFloat(supRaw), 4);
+
+            if ((!nombre && !poligono && !parcela) || isNaN(superficie) || superficie <= 0) {
+              continue;
+            }
+
+            const parcelaData = {
+              numeracion,
+              nombre: nombre || `Parcela ${poligono}-${parcela}`,
+              paraje,
+              municipio: municipio || '-',
+              poligono: poligono || '-',
+              parcela: parcela || '-',
+              recinto,
+              superficie,
+              cultivo
+            };
+
+            const existingIdx = appState.parcelas.findIndex(p =>
+              (p.municipio.toLowerCase() === parcelaData.municipio.toLowerCase() &&
+               p.poligono === parcelaData.poligono &&
+               p.parcela === parcelaData.parcela &&
+               (p.recinto || '1') === parcelaData.recinto &&
+               parcelaData.poligono !== '-') ||
+              (p.numeracion.toLowerCase() === parcelaData.numeracion.toLowerCase() && colIdx.numeracion !== -1)
+            );
+
+            if (existingIdx !== -1) {
+              appState.parcelas[existingIdx] = { ...appState.parcelas[existingIdx], ...parcelaData };
+              actualizadas++;
+            } else {
+              appState.parcelas.push({
+                id: generateId('parc'),
+                ...parcelaData
+              });
+              importadas++;
+            }
+          }
+
+          if (importadas === 0 && actualizadas === 0) {
+            showToast('No se encontraron filas de parcelas válidas en el Excel.', 'error');
+            return;
+          }
+
+          saveToStorage();
+          renderAll();
+          showToast(`Excel procesado: ${importadas} parcela(s) nueva(s) importada(s) y ${actualizadas} actualizada(s).`, 'success');
+        } catch (err) {
+          console.error('Error importando Excel de parcelas:', err);
+          showToast('Error al leer el archivo Excel. Asegúrate de que sea un formato .xlsx, .xls o .csv válido.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportParcelasExcel() {
+      const sortedParcelas = getSortedParcelas();
+      if (sortedParcelas.length === 0) {
+        showToast('No hay parcelas registradas para exportar.', 'error');
+        return;
+      }
+      const titular = appState.meta.titular || 'Jorge Navarro Perujo';
+      const nif = appState.meta.nif || '72792066X';
+      const rea = appState.meta.rea || 'ES170000048207';
+      const siex = appState.meta.siex || 'ES000001469271';
+      const campana = appState.meta.campana || '2026/2027';
+      const totalHa = roundNum(sortedParcelas.reduce((sum, p) => sum + (Number(p.superficie) || 0), 0), 4);
+
+      let htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <table border="1">
+            <tr><th colspan="9" style="background-color:#3d592d;color:#ffffff;font-size:14pt;">LISTADO DE PARCELAS Y RECINTOS SIGPAC · EXPLOTACIÓN AGRARIA</th></tr>
+            <tr><td colspan="9"><strong>Titular:</strong> ${titular} | <strong>NIF:</strong> ${nif} | <strong>REA:</strong> ${rea} | <strong>SIEX:</strong> ${siex} | <strong>Campaña:</strong> ${campana}</td></tr>
+            <tr style="background-color:#e7efe0;font-weight:bold;">
+              <th>Numeración</th>
+              <th>Nombre</th>
+              <th>Paraje</th>
+              <th>Municipio</th>
+              <th>Polígono</th>
+              <th>Parcela</th>
+              <th>Recinto</th>
+              <th>Superficie (ha)</th>
+              <th>Cultivo</th>
+            </tr>
+      `;
+
+      sortedParcelas.forEach(p => {
+        htmlExcel += `
+          <tr>
+            <td>${p.numeracion}</td>
+            <td>${p.nombre}</td>
+            <td>${p.paraje}</td>
+            <td>${p.municipio}</td>
+            <td>${p.poligono}</td>
+            <td>${p.parcela}</td>
+            <td>${p.recinto || '1'}</td>
+            <td>${formatNum(p.superficie, 2)}</td>
+            <td>${p.cultivo}</td>
+          </tr>
+        `;
+      });
+
+      htmlExcel += `
+            <tr style="background-color:#f3f4f6;font-weight:bold;">
+              <td colspan="7" style="text-align:right;">SUPERFICIE TOTAL EXPLOTACIÓN:</td>
+              <td>${formatNum(totalHa, 2)} ha</td>
+              <td></td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Parcelas_SIGPAC_${new Date().toISOString().slice(0, 10)}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Listado de parcelas exportado a Excel correctamente.', 'success');
+    }
+
+    function exportParcelasPDF() {
+      if (appState.parcelas.length === 0) {
+        showToast('No hay parcelas registradas para exportar.', 'error');
+        return;
+      }
+      const titular = appState.meta.titular || 'Jorge Navarro Perujo';
+      const nif = appState.meta.nif || '72792066X';
+      const rea = appState.meta.rea || 'ES170000048207';
+      const siex = appState.meta.siex || 'ES000001469271';
+      const campana = appState.meta.campana || '2026/2027';
+      const metaEl = document.getElementById('print-parcelas-meta');
+      if (metaEl) {
+        metaEl.textContent = `Titular: ${titular}  |  NIF: ${nif}  |  REA: ${rea}  |  SIEX: ${siex}  |  Campaña: ${campana}`;
+      }
+
+      document.body.classList.add('print-parcelas');
+      showToast('Abriendo vista de impresión / Guardar como PDF...', 'info');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('print-parcelas');
+      }, 300);
+    }
+
+    // =========================================================================
+    // 5. REGISTRO DE TRATAMIENTOS MULTIPARCELA Y MULTIPRODUCTO (HASTA 4)
+    // =========================================================================
+    function fijarEquipoMaquinaria() {
+      const equipoInput = document.getElementById('trat-equipo');
+      const val = (equipoInput?.value || '').trim();
+      if (!val) {
+        showToast('Escribe el nombre del equipo antes de fijarlo.', 'error');
+        return;
+      }
+      appState.meta.equipoHabitual = val;
+      saveToStorage();
+      showToast(`Equipo habitual fijado: "${val}"`, 'success');
+    }
+
+    function addParcelaToTratamiento() {
+      const sel = document.getElementById('trat-parcela-selector');
+      const parcId = sel.value;
+      if (!parcId) {
+        showToast('Selecciona una parcela de la lista.', 'error');
+        return;
+      }
+      if (currentTratParcelas.some(item => item.parcelaId === parcId)) {
+        showToast('Esa parcela ya está añadida en esta carga.', 'info');
+        return;
+      }
+      const parc = appState.parcelas.find(p => p.id === parcId);
+      if (!parc) return;
+
+      currentTratParcelas.push({
+        parcelaId: parc.id,
+        supTratada: parc.superficie
+      });
+      sel.value = '';
+      renderTratamientoBuilders();
+    }
+
+    function removeParcelaFromTratamiento(parcId) {
+      currentTratParcelas = currentTratParcelas.filter(item => item.parcelaId !== parcId);
+      renderTratamientoBuilders();
+    }
+
+    function updateParcelaTratadaSup(parcId, val) {
+      const item = currentTratParcelas.find(i => i.parcelaId === parcId);
+      if (!item) return;
+      const num = parseFloat(val);
+      item.supTratada = isNaN(num) ? 0 : num;
+      updateTratamientoTotalsAndDoses();
+    }
+
+    function addProductoRowToTratamiento() {
+      if (currentTratProductos.length >= 4) {
+        showToast('Máximo 4 productos diferentes por tratamiento.', 'error');
+        return;
+      }
+      currentTratProductos.push({ productoId: '', cantidad: '' });
+      renderTratamientoBuilders();
+    }
+
+    function removeProductoRowFromTratamiento(index) {
+      if (currentTratProductos.length <= 1) {
+        currentTratProductos[0] = { productoId: '', cantidad: '' };
+      } else {
+        currentTratProductos.splice(index, 1);
+      }
+      renderTratamientoBuilders();
+    }
+
+    function updateTratProductoField(index, field, value) {
+      if (!currentTratProductos[index]) return;
+      currentTratProductos[index][field] = value;
+      if (field === 'productoId') {
+        renderTratamientoBuilders();
+      } else {
+        updateTratamientoTotalsAndDoses();
+      }
+    }
+
+    function getSuperficieConjuntaTratamiento() {
+      return roundNum(
+        currentTratParcelas.reduce((acc, item) => acc + (Number(item.supTratada) || 0), 0),
+        4
+      );
+    }
+
+    function updateTratamientoTotalsAndDoses() {
+      const supTotal = getSuperficieConjuntaTratamiento();
+      const supEl = document.getElementById('trat-superficie-total');
+      if (supEl) supEl.textContent = `${formatNum(supTotal, 2)} ha`;
+
+      currentTratProductos.forEach((row, idx) => {
+        const doseCell = document.getElementById(`trat-dose-cell-${idx}`);
+        if (!doseCell) return;
+        const prod = appState.productos.find(p => p.id === row.productoId);
+        const cant = parseFloat(row.cantidad);
+
+        if (prod && !isNaN(cant) && cant > 0 && supTotal > 0) {
+          const dosis = roundNum(cant / supTotal, 3);
+          doseCell.textContent = `${formatNum(dosis, 3)} ${prod.unidad}/ha`;
+          doseCell.className = 'px-3 py-2.5 text-right font-extrabold text-nhBlue';
+        } else {
+          doseCell.textContent = '-';
+          doseCell.className = 'px-3 py-2.5 text-right text-gray-400';
+        }
+      });
+    }
+
+    function renderTratamientoBuilders() {
+      const parcTbody = document.getElementById('trat-parcelas-tbody');
+      if (parcTbody) {
+        if (currentTratParcelas.length === 0) {
+          parcTbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-4 py-6 text-center text-gray-400 text-xs">
+                Aún no has añadido parcelas a esta carga. Selecciona una parcela arriba y pulsa "+ Añadir Parcela".
+              </td>
+            </tr>
+          `;
+        } else {
+          parcTbody.innerHTML = currentTratParcelas.map(item => {
+            const p = appState.parcelas.find(parc => parc.id === item.parcelaId);
+            if (!p) return '';
+            return `
+              <tr>
+                <td class="px-3 py-2 font-bold text-gray-900">${p.numeracion} · ${p.nombre}</td>
+                <td class="px-3 py-2 text-xs text-gray-600">${p.municipio} · Pol ${p.poligono} / Parc ${p.parcela} / Rec ${p.recinto || '1'}</td>
+                <td class="px-3 py-2 text-xs font-semibold text-agro-800">${p.cultivo}</td>
+                <td class="px-3 py-2 text-right text-gray-600">${formatNum(p.superficie, 2)} ha</td>
+                <td class="px-3 py-2 text-right">
+                  <input type="number" step="0.0001" min="0.0001" max="${p.superficie}" value="${item.supTratada}"
+                    oninput="updateParcelaTratadaSup('${p.id}', this.value)"
+                    class="w-28 text-right rounded-lg border border-gray-300 px-2.5 py-1 text-sm font-bold text-agro-900 bg-agro-50/40" />
+                </td>
+                <td class="px-3 py-2 text-center">
+                  <button type="button" onclick="removeParcelaFromTratamiento('${p.id}')" class="text-red-600 hover:bg-red-50 px-2 py-1 rounded-lg text-xs font-bold">✕</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      const prodTbody = document.getElementById('trat-productos-tbody');
+      const addProdBtn = document.getElementById('btn-add-trat-producto');
+      if (addProdBtn) {
+        addProdBtn.textContent = `+ Añadir Producto (${currentTratProductos.length}/4)`;
+        addProdBtn.disabled = currentTratProductos.length >= 4;
+        addProdBtn.classList.toggle('opacity-50', currentTratProductos.length >= 4);
+      }
+
+      if (prodTbody) {
+        prodTbody.innerHTML = currentTratProductos.map((row, idx) => {
+          const selectedProd = appState.productos.find(p => p.id === row.productoId);
+          const stockText = selectedProd ? `${formatNum(selectedProd.disponible, 2)} ${selectedProd.unidad}` : '-';
+          const stockColor = selectedProd
+            ? (selectedProd.disponible > 0 ? 'text-agro-800 font-bold' : 'text-red-600 font-bold')
+            : 'text-gray-400';
+
+          const optionsHTML = `<option value="">-- Seleccionar producto --</option>` +
+            appState.productos.map(p => `<option value="${p.id}" ${p.id === row.productoId ? 'selected' : ''}>${p.nombre} (${p.ropo}) · Disp: ${formatNum(p.disponible, 2)} ${p.unidad}</option>`).join('');
+
+          return `
+            <tr>
+              <td class="px-3 py-2.5 font-bold text-gray-500">${idx + 1}</td>
+              <td class="px-3 py-2.5">
+                <select onchange="updateTratProductoField(${idx}, 'productoId', this.value)" class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm bg-white">
+                  ${optionsHTML}
+                </select>
+              </td>
+              <td class="px-3 py-2.5 text-right text-xs ${stockColor}">${stockText}</td>
+              <td class="px-3 py-2.5 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <input type="number" step="0.001" min="0.001" value="${row.cantidad}" placeholder="0.00"
+                    oninput="updateTratProductoField(${idx}, 'cantidad', this.value)"
+                    class="w-28 text-right rounded-lg border border-gray-300 px-2.5 py-1 text-sm font-semibold bg-white" />
+                  <span class="text-xs font-bold text-gray-500 w-6 text-left">${selectedProd ? selectedProd.unidad : ''}</span>
+                </div>
+              </td>
+              <td id="trat-dose-cell-${idx}" class="px-3 py-2.5 text-right text-gray-400">-</td>
+              <td class="px-3 py-2.5 text-center">
+                <button type="button" onclick="removeProductoRowFromTratamiento(${idx})" class="text-red-600 hover:bg-red-50 px-2 py-1 rounded-lg text-xs font-bold">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      updateTratamientoTotalsAndDoses();
+    }
+
+    function resetTratamientoForm() {
+      currentTratParcelas = [];
+      currentTratProductos = [{ productoId: '', cantidad: '' }];
+      document.getElementById('form-tratamiento').reset();
+      document.getElementById('trat-fecha').value = new Date().toISOString().split('T')[0];
+      document.getElementById('trat-equipo').value = appState.meta.equipoHabitual || DEFAULT_EQUIPO_MAQUINARIA;
+      renderTratamientoBuilders();
+    }
+
+    function handleRegistrarTratamiento(e) {
+      e.preventDefault();
+      const fecha = document.getElementById('trat-fecha').value;
+      const equipo = document.getElementById('trat-equipo').value.trim() || appState.meta.equipoHabitual || DEFAULT_EQUIPO_MAQUINARIA;
+      const obs = document.getElementById('trat-obs').value.trim();
+
+      if (!fecha) {
+        showToast('Indica la fecha del tratamiento.', 'error');
+        return;
+      }
+
+      if (currentTratParcelas.length === 0) {
+        showToast('Debes seleccionar al menos una parcela para registrar el tratamiento.', 'error');
+        return;
+      }
+
+      for (const item of currentTratParcelas) {
+        const p = appState.parcelas.find(parc => parc.id === item.parcelaId);
+        const sup = Number(item.supTratada);
+        if (!p || isNaN(sup) || sup <= 0) {
+          showToast('Todas las parcelas deben tener una superficie tratada mayor que 0 ha.', 'error');
+          return;
+        }
+        if (sup > p.superficie) {
+          showToast(`En "${p.nombre}", la superficie tratada (${sup} ha) supera su superficie total (${p.superficie} ha).`, 'error');
+          return;
+        }
+      }
+
+      const superficieConjunta = getSuperficieConjuntaTratamiento();
+      if (superficieConjunta <= 0) {
+        showToast('La superficie conjunta tratada debe ser mayor que cero.', 'error');
+        return;
+      }
+
+      const activeRows = currentTratProductos.filter(r => r.productoId !== '' || r.cantidad !== '');
+      if (activeRows.length === 0) {
+        showToast('Añade al menos un producto fitosanitario y su cantidad total utilizada.', 'error');
+        return;
+      }
+
+      const consumoPorProducto = {};
+      for (const row of activeRows) {
+        if (!row.productoId) {
+          showToast('Selecciona el producto en todas las líneas rellenadas.', 'error');
+          return;
+        }
+        const cant = roundNum(parseFloat(row.cantidad), 3);
+        if (isNaN(cant) || cant <= 0) {
+          showToast('Indica una cantidad total utilizada mayor que 0 en cada producto.', 'error');
+          return;
+        }
+        consumoPorProducto[row.productoId] = roundNum((consumoPorProducto[row.productoId] || 0) + cant, 3);
+      }
+
+      for (const [prodId, cantNecesaria] of Object.entries(consumoPorProducto)) {
+        const prod = appState.productos.find(p => p.id === prodId);
+        if (!prod) {
+          showToast('Uno de los productos seleccionados ya no existe.', 'error');
+          return;
+        }
+        if (cantNecesaria > prod.disponible) {
+          showToast(
+            `Existencias insuficientes de "${prod.nombre}". Intentas retirar ${formatNum(cantNecesaria, 3)} ${prod.unidad} y solo hay ${formatNum(prod.disponible, 3)} ${prod.unidad}.`,
+            'error'
+          );
+          return;
+        }
+      }
+
+      const parcelasTratadas = currentTratParcelas.map(item => {
+        const p = appState.parcelas.find(parc => parc.id === item.parcelaId);
+        return {
+          parcelaId: p.id,
+          numeracion: p.numeracion,
+          nombre: p.nombre,
+          paraje: p.paraje,
+          municipio: p.municipio,
+          poligono: p.poligono,
+          parcela: p.parcela,
+          recinto: p.recinto || '1',
+          cultivo: p.cultivo,
+          supTotal: p.superficie,
+          supTratada: roundNum(Number(item.supTratada), 4)
+        };
+      });
+
+      const tratId = generateId('trat');
+      const productosAplicados = [];
+
+      for (const [prodId, cantTotal] of Object.entries(consumoPorProducto)) {
+        const prod = appState.productos.find(p => p.id === prodId);
+        const dosisHa = roundNum(cantTotal / superficieConjunta, 3);
+
+        prod.gastado = roundNum(prod.gastado + cantTotal, 3);
+        prod.disponible = roundNum(prod.disponible - cantTotal, 3);
+
+        productosAplicados.push({
+          productoId: prod.id,
+          nombre: prod.nombre,
+          ropo: prod.ropo,
+          materias: getProductMateriasList(prod),
+          unidad: prod.unidad,
+          cantidadTotal: cantTotal,
+          dosisHa
+        });
+
+        const nombresParcelas = parcelasTratadas.map(pt => `${pt.numeracion} (${formatNum(pt.supTratada, 2)} ha)`).join(', ');
+        appState.movimientos.unshift({
+          id: generateId('mov'),
+          fecha,
+          tipo: 'SALIDA_TRATAMIENTO',
+          tratamientoId: tratId,
+          productoId: prod.id,
+          productoNombre: prod.nombre,
+          unidad: prod.unidad,
+          cantidad: cantTotal,
+          detalle: `Tratamiento en ${parcelasTratadas.length} parcela(s): ${nombresParcelas} · Sup. conjunta: ${formatNum(superficieConjunta, 2)} ha · Dosis: ${formatNum(dosisHa, 3)} ${prod.unidad}/ha`
+        });
+      }
+
+      appState.tratamientos.unshift({
+        id: tratId,
+        fecha,
+        equipo,
+        obs,
+        superficieConjunta,
+        parcelas: parcelasTratadas,
+        productos: productosAplicados
+      });
+
+      saveToStorage();
+      resetTratamientoForm();
+      renderAll();
+      showToast(`Tratamiento registrado en ${parcelasTratadas.length} parcela(s) (${formatNum(superficieConjunta, 2)} ha) y stock actualizado.`, 'success');
+    }
+
+    // =========================================================================
+    // 6. INFORMES Y TRAZABILIDAD (SIN CONSUMO POR CULTIVO)
+    // =========================================================================
+    function renderInformes() {
+      const productoMap = {};
+      let supAcumuladaTotal = 0;
+
+      appState.tratamientos.forEach(t => {
+        t.parcelas.forEach(parc => {
+          supAcumuladaTotal = roundNum(supAcumuladaTotal + parc.supTratada, 4);
+
+          t.productos.forEach(prod => {
+            const consumoProporcional = roundNum(prod.dosisHa * parc.supTratada, 3);
+
+            if (!productoMap[prod.nombre]) {
+              const hracStr = getProductMateriasList(prod).map(m => m.hrac).filter(Boolean).join(' / ');
+              productoMap[prod.nombre] = {
+                nombre: prod.nombre,
+                hrac: hracStr || 'N/A',
+                unidad: prod.unidad,
+                cantidadTotal: 0,
+                supTotal: 0
+              };
+            }
+            productoMap[prod.nombre].cantidadTotal = roundNum(productoMap[prod.nombre].cantidadTotal + consumoProporcional, 3);
+            productoMap[prod.nombre].supTotal = roundNum(productoMap[prod.nombre].supTotal + parc.supTratada, 4);
+          });
+        });
+      });
+
+      const supAcumEl = document.getElementById('informe-sup-acumulada');
+      if (supAcumEl) supAcumEl.textContent = `${formatNum(supAcumuladaTotal, 2)} ha`;
+
+      const prodTbody = document.getElementById('informe-producto-tbody');
+      if (prodTbody) {
+        const prodEntries = Object.values(productoMap);
+        prodTbody.innerHTML = prodEntries.length === 0
+          ? `<tr><td colspan="4" class="px-3 py-6 text-center text-gray-400">Sin aplicaciones registradas.</td></tr>`
+          : prodEntries.map(item => {
+              const dosisMedia = item.supTotal > 0 ? roundNum(item.cantidadTotal / item.supTotal, 3) : 0;
+              return `
+                <tr>
+                  <td class="px-3 py-2 font-bold text-gray-900">${item.nombre} <span class="text-xs font-normal text-gray-500">(${item.hrac})</span></td>
+                  <td class="px-3 py-2 text-right font-semibold">${formatNum(item.cantidadTotal, 2)} ${item.unidad}</td>
+                  <td class="px-3 py-2 text-right">${formatNum(item.supTotal, 2)} ha</td>
+                  <td class="px-3 py-2 text-right font-extrabold text-nhBlue">${formatNum(dosisMedia, 3)} ${item.unidad}/ha</td>
+                </tr>
+              `;
+            }).join('');
+      }
+
+      const filterParcId = document.getElementById('informe-parcela-filter')?.value || 'ALL';
+      const histParcTbody = document.getElementById('informe-parcelas-historial-tbody');
+      if (!histParcTbody) return;
+
+      const rows = [];
+      appState.tratamientos.forEach(t => {
+        t.parcelas.forEach(parc => {
+          if (filterParcId === 'ALL' || parc.parcelaId === filterParcId) {
+            rows.push({
+              fecha: t.fecha,
+              parc,
+              productos: t.productos
+            });
+          }
+        });
+      });
+
+      if (rows.length === 0) {
+        histParcTbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400 text-sm">No hay tratamientos registrados para el filtro seleccionado.</td></tr>`;
+        return;
+      }
+
+      histParcTbody.innerHTML = rows.map(r => {
+        const prodBadges = r.productos.map(pr => {
+          const consumoParc = roundNum(pr.dosisHa * r.parc.supTratada, 3);
+          return `
+            <div class="inline-flex flex-wrap items-center gap-1.5 bg-agro-50 border border-agro-200 rounded-lg px-2.5 py-1 mr-1.5 mb-1 text-xs">
+              <span class="font-bold text-agro-900">${pr.nombre}</span>
+              <span class="text-nhBlue font-bold">(${formatNum(pr.dosisHa, 3)} ${pr.unidad}/ha)</span>
+              <span class="text-gray-600">→ Gastado: <strong>${formatNum(consumoParc, 2)} ${pr.unidad}</strong></span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-gray-50 align-top">
+            <td class="px-3 py-3 font-medium whitespace-nowrap">${formatDateES(r.fecha)}</td>
+            <td class="px-3 py-3 font-bold text-gray-900">${r.parc.numeracion} · ${r.parc.nombre}</td>
+            <td class="px-3 py-3 text-xs font-semibold text-agro-800">${r.parc.cultivo}</td>
+            <td class="px-3 py-3 text-right font-bold">${formatNum(r.parc.supTratada, 2)} ha</td>
+            <td class="px-3 py-3">${prodBadges}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. HISTORIAL DE MOVIMIENTOS Y ANULACIÓN SEGURA
+    // =========================================================================
+    function renderHistorial() {
+      const tbody = document.getElementById('historial-tbody');
+      if (!tbody) return;
+      const tipoFilter = document.getElementById('hist-tipo-filter')?.value || 'ALL';
+
+      const filtered = appState.movimientos.filter(m => tipoFilter === 'ALL' || m.tipo === tipoFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-gray-400 text-sm">No hay movimientos registrados con ese filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        let tipoBadge = '';
+        let cantDisplay = '';
+        if (m.tipo === 'ENTRADA') {
+          tipoBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">📥 Entrada</span>`;
+          cantDisplay = `<span class="font-extrabold text-emerald-700">+${formatNum(m.cantidad, 2)} ${m.unidad}</span>`;
+        } else if (m.tipo === 'SALIDA_TRATAMIENTO') {
+          tipoBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-nhBlue">🚜 Tratamiento</span>`;
+          cantDisplay = `<span class="font-extrabold text-caseRed">-${formatNum(m.cantidad, 2)} ${m.unidad}</span>`;
+        } else {
+          tipoBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">📤 Salida Directa</span>`;
+          cantDisplay = `<span class="font-extrabold text-caseRed">-${formatNum(m.cantidad, 2)} ${m.unidad}</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="px-3 py-2.5 whitespace-nowrap text-gray-700 font-medium">${formatDateES(m.fecha)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${tipoBadge}</td>
+            <td class="px-3 py-2.5 font-bold text-gray-900">${m.productoNombre}</td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">${cantDisplay}</td>
+            <td class="px-3 py-2.5 text-xs text-gray-600">${m.detalle}</td>
+            <td class="px-3 py-2.5 text-center">
+              <button onclick="anularMovimiento('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition" title="Anular movimiento y revertir existencias">
+                Anular
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function anularMovimiento(movId) {
+      const mov = appState.movimientos.find(m => m.id === movId);
+      if (!mov) return;
+
+      openModal(
+        'Anular Movimiento y Revertir Stock',
+        `¿Seguro que deseas anular este movimiento (${mov.productoNombre}: ${formatNum(mov.cantidad, 2)} ${mov.unidad})? Se recalcularán automáticamente las existencias del almacén.`,
+        () => {
+          const prod = appState.productos.find(p => p.id === mov.productoId);
+          if (mov.tipo === 'ENTRADA') {
+            if (prod) {
+              if (prod.disponible < mov.cantidad) {
+                showToast('No se puede anular esta entrada porque parte de ese stock ya ha sido gastado.', 'error');
+                return;
+              }
+              prod.comprado = roundNum(Math.max(0, prod.comprado - mov.cantidad), 3);
+              prod.disponible = roundNum(Math.max(0, prod.disponible - mov.cantidad), 3);
+            }
+            appState.movimientos = appState.movimientos.filter(m => m.id !== movId);
+          } else if (mov.tipo === 'SALIDA_DIRECTA') {
+            if (prod) {
+              prod.gastado = roundNum(Math.max(0, prod.gastado - mov.cantidad), 3);
+              prod.disponible = roundNum(prod.disponible + mov.cantidad, 3);
+            }
+            appState.movimientos = appState.movimientos.filter(m => m.id !== movId);
+          } else if (mov.tipo === 'SALIDA_TRATAMIENTO' && mov.tratamientoId) {
+            const relatedMovs = appState.movimientos.filter(m => m.tratamientoId === mov.tratamientoId);
+            relatedMovs.forEach(rm => {
+              const pItem = appState.productos.find(p => p.id === rm.productoId);
+              if (pItem) {
+                pItem.gastado = roundNum(Math.max(0, pItem.gastado - rm.cantidad), 3);
+                pItem.disponible = roundNum(pItem.disponible + rm.cantidad, 3);
+              }
+            });
+            appState.movimientos = appState.movimientos.filter(m => m.tratamientoId !== mov.tratamientoId);
+            appState.tratamientos = appState.tratamientos.filter(t => t.id !== mov.tratamientoId);
+          }
+
+          saveToStorage();
+          renderAll();
+          showToast('Movimiento anulado y existencias restauradas.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. CUADERNO DE CAMPO Y EXPORTACIÓN A EXCEL / PDF
+    // =========================================================================
+    function saveMetaExplotacion() {
+      appState.meta.titular = document.getElementById('meta-titular').value;
+      appState.meta.nif = document.getElementById('meta-nif').value;
+      appState.meta.rea = document.getElementById('meta-rea').value;
+      appState.meta.siex = document.getElementById('meta-siex').value;
+      appState.meta.campana = document.getElementById('meta-campana').value;
+      saveToStorage();
+      updatePrintMetaSummary();
+    }
+
+    function updatePrintMetaSummary() {
+      const titular = appState.meta.titular || 'Jorge Navarro Perujo';
+      const nif = appState.meta.nif || '72792066X';
+      const rea = appState.meta.rea || 'ES170000048207';
+      const siex = appState.meta.siex || 'ES000001469271';
+      const campana = appState.meta.campana || '2026/2027';
+
+      const summaryEl = document.getElementById('print-meta-summary');
+      if (summaryEl) {
+        summaryEl.textContent = `Titular: ${titular}  |  NIF: ${nif}  |  REA: ${rea}  |  SIEX: ${siex}  |  Campaña: ${campana}`;
+      }
+      const fechaEmisionEl = document.getElementById('print-fecha-emision');
+      if (fechaEmisionEl) {
+        fechaEmisionEl.textContent = new Date().toLocaleDateString('es-ES');
+      }
+    }
+
+    function buildCuadernoRows() {
+      const rows = [];
+      const sortedTrats = [...appState.tratamientos].sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+      sortedTrats.forEach(t => {
+        t.parcelas.forEach(parc => {
+          t.productos.forEach(prod => {
+            const consumoParcela = roundNum(prod.dosisHa * parc.supTratada, 3);
+            const matList = getProductMateriasList(prod);
+
+            const materiaNombreHTML = matList.map(m => `<div class="mb-1 last:mb-0 font-medium text-gray-800">${m.nombre || '-'}</div>`).join('');
+            const hracHTML = matList.map(m => `<div class="mb-1 last:mb-0"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-nhBlue border border-blue-200">${m.hrac || 'N/A'}</span></div>`).join('');
+            const adventiciaHTML = matList.map(m => `<div class="mb-1 last:mb-0 text-gray-700">${m.adventicia || '-'}</div>`).join('');
+
+            const materiaNombreText = matList.map(m => m.nombre || '-').join(' / ');
+            const hracText = matList.map(m => m.hrac || 'N/A').join(' / ');
+            const adventiciaText = matList.map(m => m.adventicia || '-').join(' / ');
+
+            rows.push({
+              fecha: formatDateES(t.fecha),
+              parcelaIdNombre: `${parc.numeracion} - ${parc.nombre}`,
+              sigpac: `${parc.municipio} · Pol ${parc.poligono} / Parc ${parc.parcela} / Rec ${parc.recinto || '1'} (${parc.paraje})`,
+              cultivo: parc.cultivo,
+              supTratada: formatNum(parc.supTratada, 2),
+              producto: prod.nombre,
+              ropo: prod.ropo,
+              materiaNombreHTML,
+              hracHTML,
+              adventiciaHTML,
+              materiaNombreText,
+              hracText,
+              adventiciaText,
+              dosisHa: `${formatNum(prod.dosisHa, 3)} ${prod.unidad}/ha`,
+              consumo: `${formatNum(consumoParcela, 2)} ${prod.unidad}`,
+              equipoObs: [t.equipo, t.obs].filter(Boolean).join(' · ') || '-'
+            });
+          });
+        });
+      });
+
+      return rows;
+    }
+
+    function renderCuaderno() {
+      document.getElementById('meta-titular').value = appState.meta.titular || 'Jorge Navarro Perujo';
+      document.getElementById('meta-nif').value = appState.meta.nif || '72792066X';
+      document.getElementById('meta-rea').value = appState.meta.rea || 'ES170000048207';
+      document.getElementById('meta-siex').value = appState.meta.siex || 'ES000001469271';
+      document.getElementById('meta-campana').value = appState.meta.campana || '2026/2027';
+      updatePrintMetaSummary();
+
+      const tbody = document.getElementById('cuaderno-tbody');
+      if (!tbody) return;
+      const rows = buildCuadernoRows();
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" class="px-4 py-8 text-center text-gray-400">No hay tratamientos registrados para generar el Cuaderno de Campo.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-agro-50/50 align-top">
+          <td class="px-2.5 py-2 whitespace-nowrap font-medium">${r.fecha}</td>
+          <td class="px-2.5 py-2 font-bold text-gray-900">${r.parcelaIdNombre}</td>
+          <td class="px-2.5 py-2 text-gray-600">${r.sigpac}</td>
+          <td class="px-2.5 py-2 font-semibold text-agro-900">${r.cultivo}</td>
+          <td class="px-2.5 py-2 text-right font-bold">${r.supTratada} ha</td>
+          <td class="px-2.5 py-2 font-bold text-gray-900">${r.producto}</td>
+          <td class="px-2.5 py-2 font-mono">${r.ropo}</td>
+          <td class="px-2.5 py-2">${r.materiaNombreHTML}</td>
+          <td class="px-2.5 py-2 whitespace-nowrap">${r.hracHTML}</td>
+          <td class="px-2.5 py-2">${r.adventiciaHTML}</td>
+          <td class="px-2.5 py-2 text-right font-extrabold text-nhBlue whitespace-nowrap">${r.dosisHa}</td>
+          <td class="px-2.5 py-2 text-right font-semibold whitespace-nowrap">${r.consumo}</td>
+          <td class="px-2.5 py-2 text-gray-600">${r.equipoObs}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCuadernoExcel() {
+      const rows = buildCuadernoRows();
+      if (rows.length === 0) {
+        showToast('No hay registros en el Cuaderno de Campo para exportar.', 'error');
+        return;
+      }
+
+      const titular = appState.meta.titular || 'Jorge Navarro Perujo';
+      const nif = appState.meta.nif || '72792066X';
+      const rea = appState.meta.rea || 'ES170000048207';
+      const siex = appState.meta.siex || 'ES000001469271';
+      const campana = appState.meta.campana || '2026/2027';
+
+      let htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <table border="1">
+            <tr><th colspan="13" style="background-color:#3d592d;color:#ffffff;font-size:14pt;">CUADERNO DE CAMPO - REGISTRO DE TRATAMIENTOS FITOSANITARIOS</th></tr>
+            <tr><td colspan="13"><strong>Titular:</strong> ${titular} | <strong>NIF:</strong> ${nif} | <strong>REA:</strong> ${rea} | <strong>SIEX:</strong> ${siex} | <strong>Campaña:</strong> ${campana}</td></tr>
+            <tr style="background-color:#e7efe0;font-weight:bold;">
+              <th>Fecha</th>
+              <th>Parcela (ID - Nombre)</th>
+              <th>Referencia SIGPAC</th>
+              <th>Cultivo</th>
+              <th>Superficie Tratada (ha)</th>
+              <th>Nombre Comercial Producto</th>
+              <th>Nº Registro ROPO</th>
+              <th>Materia Activa</th>
+              <th>Grupo HRAC</th>
+              <th>Adventicia / Plaga</th>
+              <th>Dosis Aplicada / ha</th>
+              <th>Consumo en Parcela</th>
+              <th>Equipo y Observaciones</th>
+            </tr>
+      `;
+
+      rows.forEach(r => {
+        htmlExcel += `
+          <tr>
+            <td>${r.fecha}</td>
+            <td>${r.parcelaIdNombre}</td>
+            <td>${r.sigpac}</td>
+            <td>${r.cultivo}</td>
+            <td>${r.supTratada}</td>
+            <td>${r.producto}</td>
+            <td>${r.ropo}</td>
+            <td>${r.materiaNombreText}</td>
+            <td>${r.hracText}</td>
+            <td>${r.adventiciaText}</td>
+            <td>${r.dosisHa}</td>
+            <td>${r.consumo}</td>
+            <td>${r.equipoObs}</td>
+          </tr>
+        `;
+      });
+
+      htmlExcel += `
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Cuaderno_de_Campo_${new Date().toISOString().slice(0, 10)}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Cuaderno de Campo exportado a Excel correctamente.', 'success');
+    }
+
+    function exportCuadernoPDF() {
+      const rows = buildCuadernoRows();
+      if (rows.length === 0) {
+        showToast('No hay registros en el Cuaderno de Campo para exportar a PDF.', 'error');
+        return;
+      }
+      document.body.classList.remove('print-parcelas');
+      updatePrintMetaSummary();
+      showToast('Abriendo vista de impresión / Guardar como PDF...', 'info');
+      setTimeout(() => {
+        window.print();
+      }, 300);
+    }
+
+    // =========================================================================
+    // RENDERIZADO GENERAL E INICIALIZACIÓN
+    // =========================================================================
+    function renderAll() {
+      populateSelectors();
+      renderExistencias();
+      renderParcelas();
+      renderTratamientoBuilders();
+      renderInformes();
+      renderHistorial();
+      renderCuaderno();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+
+      const today = new Date().toISOString().split('T')[0];
+      const entFecha = document.getElementById('ent-fecha');
+      const salFecha = document.getElementById('sal-fecha');
+      const tratFecha = document.getElementById('trat-fecha');
+      const tratEquipo = document.getElementById('trat-equipo');
+
+      if (entFecha) entFecha.value = today;
+      if (salFecha) salFecha.value = today;
+      if (tratFecha) tratFecha.value = today;
+      if (tratEquipo) tratEquipo.value = appState.meta.equipoHabitual || DEFAULT_EQUIPO_MAQUINARIA;
+
+      renderMateriasActivasEntrada();
+      renderAll();
+      // Iniciar directamente en la pestaña Existencias Almacén
+      switchTab('existencias');
+    });
+  </script>
+</body>
+</html>
